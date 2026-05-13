@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Edit Target Value · Pinedrama Growth Dashboard</title>
+<style>
+  /* ============ Design Tokens (mirrors dashboard.html) ============ */
+  :root {
+    --c-bg:        #f4f6fb;
+    --c-bg-grad-1: #eef2fb;
+    --c-bg-grad-2: #f6f7fc;
+    --c-bg-soft:   #f7f8fc;
+    --c-card:      #ffffff;
+    --c-border:    #e8eaf0;
+    --c-border-2:  #f0f1f5;
+    --c-text:      #14181f;
+    --c-text-2:    #4e5969;
+    --c-text-3:    #8b909a;
+    --c-text-muted:#8b909a;
+    --c-primary:   #3370ff;
+    --c-primary-2: #5b8cff;
+    --c-primary-soft: #eaf2ff;
+    --c-success:   #00b578;
+    --c-success-soft: #e6f7f0;
+    --c-warning:   #ff9c19;
+    --c-warning-soft: #fff4e5;
+    --c-danger:    #f53f3f;
+    --c-danger-soft: #ffece8;
+    --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.04);
+    --shadow-md: 0 2px 8px rgba(20, 24, 31, 0.06), 0 1px 2px rgba(20, 24, 31, 0.04);
+    --shadow-lg: 0 12px 32px rgba(20, 24, 31, 0.12);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, var(--c-bg-grad-1) 0%, var(--c-bg-grad-2) 320px,
+      var(--c-bg) 320px, var(--c-bg));
+    color: var(--c-text);
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* ============ Top Nav ============ */
+  .topbar {
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: saturate(180%) blur(8px);
+    -webkit-backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--c-border);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-inner {
+    max-width: 1320px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 28px;
+  }
+  .crumbs { display: flex; align-items: center; gap: 8px; color: var(--c-text-2); font-size: 13px; }
+  .crumbs a { color: var(--c-text-2); text-decoration: none; transition: color .15s ease; }
+  .crumbs a:hover { color: var(--c-primary); }
+  .crumbs .sep { color: var(--c-text-3); }
+  .crumbs .cur { color: var(--c-text); font-weight: 600; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid var(--c-border);
+    background: #fff; color: var(--c-text);
+    border-radius: var(--radius-sm);
+    font-size: 13px; cursor: pointer;
+    transition: all .15s ease;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    color: #fff; border: none;
+    box-shadow: 0 4px 12px rgba(51,112,255,0.28);
+  }
+  .btn-primary:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(51,112,255,0.35); }
+  .btn-ghost { background: transparent; border: 1px solid transparent; color: var(--c-text-2); }
+  .btn-ghost:hover { background: var(--c-primary-soft); color: var(--c-primary); border-color: transparent; }
+  .btn-danger { color: var(--c-danger); border-color: var(--c-border); background: #fff; }
+  .btn-danger:hover { background: var(--c-danger-soft); border-color: var(--c-danger); color: var(--c-danger); }
+  .btn svg { width: 14px; height: 14px; }
+
+  /* ============ Main Layout ============ */
+  .page { max-width: 1320px; margin: 0 auto; padding: 24px 28px 64px; }
+  .page-header {
+    background: var(--c-card);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 22px 26px;
+    margin-bottom: 18px;
+  }
+  .page-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 700; color: var(--c-text);
+    margin: 0 0 6px;
+  }
+  .page-title .acc {
+    width: 4px; height: 22px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+  }
+  .page-sub {
+    color: var(--c-text-2); font-size: 13px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .page-sub a { color: var(--c-primary); text-decoration: none; }
+  .page-sub a:hover { text-decoration: underline; }
+  .page-sub .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px;
+    background: var(--c-primary-soft); color: var(--c-primary);
+    border-radius: var(--radius-pill); font-size: 11px; font-weight: 600;
+  }
+
+  /* ============ Toolbar ============ */
+  .toolbar {
+    background: var(--c-card);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1; min-width: 240px; max-width: 360px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px;
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    transition: border-color .15s ease;
+  }
+  .search-box:focus-within { border-color: var(--c-primary); background: #fff; }
+  .search-box input { border: none; background: transparent; outline: none; flex: 1; font-size: 13px; color: var(--c-text); }
+  .search-box svg { width: 14px; height: 14px; color: var(--c-text-3); flex-shrink: 0; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    background: #fff; color: var(--c-text-2);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-pill);
+    font-size: 12px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter-chip:hover { border-color: var(--c-primary); color: var(--c-primary); }
+  .filter-chip.active {
+    background: var(--c-primary-soft); color: var(--c-primary); border-color: var(--c-primary-soft); font-weight: 600;
+  }
+  .toolbar .grow { flex: 1; }
+  .toolbar select {
+    padding: 6px 28px 6px 12px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'><path d='M3 5l3 3 3-3' stroke='%238b909a' stroke-width='1.4' stroke-linecap='round'/></svg>") no-repeat right 8px center / 12px;
+    color: var(--c-text); font-size: 13px;
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    cursor: pointer;
+  }
+
+  /* ============ Table ============ */
+  .table-card {
+    background: var(--c-card);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .metric-table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    font-size: 13px;
+  }
+  .metric-table thead th {
+    text-align: left;
+    padding: 12px 14px;
+    background: #fafbfd;
+    color: var(--c-text-2); font-weight: 600;
+    font-size: 12px;
+    border-bottom: 1px solid var(--c-border);
+    white-space: nowrap;
+  }
+  .metric-table tbody td {
+    padding: 14px 14px;
+    border-bottom: 1px solid var(--c-border-2);
+    color: var(--c-text);
+    vertical-align: middle;
+  }
+  .metric-table tbody tr:last-child td { border-bottom: none; }
+  .metric-table tbody tr:hover { background: var(--c-bg-soft); }
+  .metric-table .c-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .metric-table .c-actions { text-align: right; white-space: nowrap; }
+
+  .group-tag {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 11px; font-weight: 600;
+  }
+  .group-tag.core    { background: #fff1ec; color: #d4380d; }
+  .group-tag.growth  { background: var(--c-primary-soft); color: var(--c-primary); }
+  .group-tag.engage  { background: var(--c-success-soft); color: var(--c-success); }
+  .group-tag.monetize{ background: var(--c-warning-soft); color: var(--c-warning); }
+
+  .region-pill {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px;
+    background: #f0f2f7; color: var(--c-text-2);
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+  }
+  .metric-name { font-weight: 600; color: var(--c-text); }
+  .metric-name a { color: var(--c-text); text-decoration: none; }
+  .metric-name a:hover { color: var(--c-primary); }
+  .metric-meta { color: var(--c-text-3); font-size: 11px; margin-top: 2px; }
+
+  .direction-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px; font-weight: 600;
+  }
+  .direction-chip.pos { background: var(--c-success-soft); color: var(--c-success); }
+  .direction-chip.neg { background: var(--c-danger-soft); color: var(--c-danger); }
+
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+    color: var(--c-text-2); font-size: 12px;
+  }
+  .status-dot::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--c-success);
+  }
+  .status-dot.warning::before { background: var(--c-warning); }
+  .status-dot.danger::before  { background: var(--c-danger); }
+
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px;
+    border: 1px solid transparent;
+    background: transparent; color: var(--c-text-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer; transition: all .15s ease;
+  }
+  .icon-btn:hover { background: var(--c-primary-soft); color: var(--c-primary); }
+  .icon-btn.danger:hover { background: var(--c-danger-soft); color: var(--c-danger); }
+  .icon-btn svg { width: 14px; height: 14px; }
+
+  /* ============ Drawer ============ */
+  .drawer-mask {
+    position: fixed; inset: 0;
+    background: rgba(20, 24, 31, 0.42);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease;
+    z-index: 100;
+  }
+  .drawer-mask.open { opacity: 1; visibility: visible; }
+  .drawer {
+    position: fixed; top: 0; right: 0;
+    width: 560px; max-width: 96vw; height: 100vh;
+    background: #fff;
+    box-shadow: -16px 0 40px rgba(20,24,31,0.16);
+    transform: translateX(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1);
+    z-index: 101;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--c-border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .drawer-title { font-size: 16px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
+  .drawer-title .acc {
+    width: 4px; height: 18px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--c-primary), var(--c-primary-2));
+  }
+  .drawer-body {
+    flex: 1; overflow-y: auto;
+    padding: 18px 24px 24px;
+  }
+  .drawer-footer {
+    padding: 14px 24px;
+    border-top: 1px solid var(--c-border);
+    background: #fafbfd;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .drawer-section-title {
+    font-size: 12px; font-weight: 600; color: var(--c-text-3);
+    text-transform: uppercase; letter-spacing: .5px;
+    margin: 18px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--c-border);
+  }
+  .drawer-section-title:first-child { margin-top: 0; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field label {
+    font-size: 12px; color: var(--c-text-2); font-weight: 500;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .form-field label .req { color: var(--c-danger); }
+  .form-field input[type=text],
+  .form-field input[type=number],
+  .form-field textarea,
+  .form-field select {
+    padding: 7px 10px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--c-text);
+    background: #fff;
+    outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+    font-family: inherit;
+  }
+  .form-field textarea { resize: vertical; min-height: 64px; }
+  .form-field input:focus, .form-field textarea:focus, .form-field select:focus {
+    border-color: var(--c-primary);
+    box-shadow: 0 0 0 3px rgba(51,112,255,0.12);
+  }
+  .form-hint { font-size: 11px; color: var(--c-text-3); }
+
+  .seg {
+    display: inline-flex;
+    background: var(--c-bg-soft);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    border: 1px solid var(--c-border);
+  }
+  .seg button {
+    border: none; background: transparent;
+    padding: 5px 14px; font-size: 12px; color: var(--c-text-2);
+    border-radius: 4px; cursor: pointer; font-weight: 500;
+    transition: all .15s ease;
+  }
+  .seg button.active { background: #fff; color: var(--c-primary); box-shadow: var(--shadow-sm); font-weight: 600; }
+
+  .formula-card {
+    background: var(--c-bg-soft);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--c-text);
+    line-height: 1.6;
+    word-break: break-word;
+  }
+  .formula-card .lbl { color: var(--c-text-3); font-family: inherit; margin-right: 6px; }
+
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0;
+  }
+  .switch {
+    position: relative; width: 36px; height: 20px;
+    background: #d6d9e0; border-radius: 999px;
+    cursor: pointer; transition: background .15s ease;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; background: #fff;
+    border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: left .15s ease;
+  }
+  .switch.on { background: var(--c-primary); }
+  .switch.on::after { left: 18px; }
+
+  .audit-item { padding: 8px 0; display: flex; gap: 10px; font-size: 12px; color: var(--c-text-2); border-bottom: 1px dashed var(--c-border-2); }
+  .audit-item:last-child { border: none; }
+  .audit-item .who { color: var(--c-text); font-weight: 600; }
+  .audit-item .when { color: var(--c-text-3); margin-left: auto; flex-shrink: 0; }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: fixed; top: 24px; left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(20, 24, 31, 0.95);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    z-index: 1000;
+    opacity: 0; visibility: hidden;
+    transition: all .25s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  .toast::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c-success);
+  }
+
+  @media (max-width: 720px) {
+    .form-row { grid-template-columns: 1fr; }
+    .drawer { width: 100vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== Top Nav ====== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="crumbs">
+      <a href="dashboard.html" id="back-link">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;vertical-align:middle">
+          <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Pinedrama Growth Dashboard
+      </a>
+      <span class="sep">/</span>
+      <span class="cur">Edit Target Value</span>
+    </nav>
+    <div class="topbar-actions">
+      <a class="btn" href="https://bytedance.larkoffice.com/wiki/KkHfw3tYJitR76kVtgTcmDYHn2k" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h6m0 0v6m0-6L7 9M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        指标口径文档
+      </a>
+      <button class="btn" id="btn-import">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 11V3m0 0L5 6m3-3l3 3M3 12.5v.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        批量导入
+      </button>
+      <button class="btn btn-primary" id="btn-add">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        新增指标
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- ====== Page Header ====== -->
+  <section class="page-header">
+    <h1 class="page-title"><span class="acc"></span>指标管理 · Edit Target Value</h1>
+    <p class="page-sub">
+      管理 Pinedrama 增长看板中的所有指标:目标值、起始值、计算口径、负责人、推送配置等。
+      <span class="pill">数据就绪 05-09</span>
+      <span style="color: var(--c-text-3)">·</span>
+      口径参考 <a href="https://bytedance.larkoffice.com/wiki/KkHfw3tYJitR76kVtgTcmDYHn2k" target="_blank" rel="noopener noreferrer">核心指标监控-指标口径说明 副本for短剧指标填写</a>
+    </p>
+  </section>
+
+  <!-- ====== Toolbar ====== -->
+  <section class="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M14 14l-3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <input id="search-input" type="text" placeholder="搜索指标名 / 负责人 / 业务线" />
+    </div>
+    <div id="group-chips" style="display: inline-flex; gap: 6px; flex-wrap: wrap;">
+      <span class="filter-chip active" data-group="all">全部 <span style="opacity:.6">·</span> <span id="cnt-all">0</span></span>
+      <span class="filter-chip" data-group="终极指标">终极指标</span>
+      <span class="filter-chip" data-group="用户增长">用户增长</span>
+      <span class="filter-chip" data-group="用户活跃">用户活跃</span>
+      <span class="filter-chip" data-group="变现">变现</span>
+    </div>
+    <div class="grow"></div>
+    <select id="filter-region">
+      <option value="">全部地区</option>
+      <option>Global</option>
+      <option>ID</option><option>BR</option><option>US</option>
+      <option>DNU 付费</option><option>导流</option><option>Organic</option>
+    </select>
+    <select id="filter-quarter">
+      <option value="2026Q2">2026 Q2</option>
+      <option value="2026Q1">2026 Q1</option>
+      <option value="2025Q4">2025 Q4</option>
+    </select>
+  </section>
+
+  <!-- ====== Table ====== -->
+  <section class="table-card">
+    <table class="metric-table" id="metric-table">
+      <thead>
+        <tr>
+          <th style="width:120px">分组</th>
+          <th style="width:200px">指标</th>
+          <th style="width:110px">地区</th>
+          <th style="width:80px">类型</th>
+          <th class="c-num" style="width:130px">季度起始值</th>
+          <th class="c-num" style="width:130px">季度目标值</th>
+          <th class="c-num" style="width:130px">年度目标 2026</th>
+          <th style="width:120px">负责人</th>
+          <th style="width:110px">数据源</th>
+          <th style="width:100px">推送</th>
+          <th style="width:90px">状态</th>
+          <th class="c-actions" style="width:120px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- ====== Drawer ====== -->
+<div class="drawer-mask" id="drawer-mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h3 class="drawer-title"><span class="acc"></span><span id="drawer-title-text">编辑指标</span></h3>
+    <button class="icon-btn" id="btn-drawer-close" aria-label="close">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawer-body">
+    <!-- form rendered by JS -->
+  </div>
+  <div class="drawer-footer">
+    <button class="btn btn-danger" id="btn-form-delete" style="margin-right:auto;">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4h10M6 4V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1m-5 0v9a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      删除
+    </button>
+    <button class="btn" id="btn-form-cancel">取消</button>
+    <button class="btn btn-primary" id="btn-form-save">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8l3 3 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      保存
+    </button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script>
+// Make the breadcrumb "back" link work both when launched from a hosted
+// dashboard (use referrer / opener) and when opened as a standalone file.
+(function fixBackLink() {
+  const a = document.getElementById('back-link');
+  if (!a) return;
+  // 1) opener (window.open from dashboard) — go back via window.close fallback
+  if (window.opener && !window.opener.closed) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.opener.focus();
+      window.close();
+    });
+    return;
+  }
+  // 2) document.referrer — point to wherever the user came from
+  if (document.referrer && /^https?:/.test(document.referrer)) {
+    a.href = document.referrer;
+  }
+  // 3) otherwise keep dashboard.html (works for local zip)
+})();
+</script>
+
+<script>
+/* ============ Seed Data ============
+   Mirrors the dashboard's 15 metric rows + adds management fields. */
+const METRICS = [
+  // 终极指标 · DAU
+  { id:"m01", group:"终极指标", name:"DAU", region:"Global", direction:"pos", baseline:"1543.15M", target:"1685.00M", annual:"1850.00M", owner:"@张明", ds:"TikTok DAU 标准源", botDaily:true, botWeekly:true, status:"active", type:"7d-avg",
+    formula:"OKR完成度 = (近7天均值 - 起始值) / (目标值 - 起始值)",
+    note:"目标值=本季度末7天均值;起始值=上季度末7天均值。" },
+  { id:"m02", group:"终极指标", name:"DAU", region:"ID", direction:"pos", baseline:"420.10M", target:"432.00M", annual:"490.00M", owner:"@李华", ds:"TikTok DAU 标准源", botDaily:true, botWeekly:false, status:"active", type:"7d-avg" },
+  { id:"m03", group:"终极指标", name:"DAU", region:"BR", direction:"pos", baseline:"210.30M", target:"218.00M", annual:"248.00M", owner:"@王娜", ds:"TikTok DAU 标准源", botDaily:true, botWeekly:false, status:"active", type:"7d-avg" },
+  { id:"m04", group:"终极指标", name:"DAU", region:"US", direction:"pos", baseline:"130.27M", target:"132.50M", annual:"147.70M", owner:"@Alex Chen", ds:"TikTok DAU 标准源", botDaily:true, botWeekly:true, status:"active", type:"7d-avg" },
+  // 用户增长 · DNU
+  { id:"m05", group:"用户增长", name:"DNU", region:"Global", direction:"pos", baseline:"28.40M", target:"30.20M", annual:"35.50M", owner:"@张明", ds:"DNU 全口径", botDaily:true, botWeekly:true, status:"active", type:"qtd-avg",
+    formula:"OKR完成度 = QTD日均值 / 目标值", note:"目标值=季度均值。" },
+  { id:"m06", group:"用户增长", name:"DNU", region:"ID", direction:"pos", baseline:"8.10M", target:"8.60M", annual:"9.80M", owner:"@李华", ds:"DNU 全口径", botDaily:true, botWeekly:false, status:"active", type:"qtd-avg" },
+  { id:"m07", group:"用户增长", name:"DNU", region:"BR", direction:"pos", baseline:"4.20M", target:"4.50M", annual:"5.10M", owner:"@王娜", ds:"DNU 全口径", botDaily:true, botWeekly:false, status:"warning", type:"qtd-avg" },
+  { id:"m08", group:"用户增长", name:"DNU", region:"US", direction:"pos", baseline:"3.05M", target:"3.20M", annual:"3.65M", owner:"@Alex Chen", ds:"DNU 全口径", botDaily:true, botWeekly:false, status:"active", type:"qtd-avg" },
+  // Global DNU
+  { id:"m09", group:"用户增长", name:"Global DNU", region:"DNU 付费", direction:"pos", baseline:"4.20M", target:"4.50M", annual:"5.10M", owner:"@刘强", ds:"DNU 付费源", botDaily:false, botWeekly:true, status:"active", type:"qtd-avg" },
+  { id:"m10", group:"用户增长", name:"Global DNU", region:"导流", direction:"pos", baseline:"6.50M", target:"6.90M", annual:"7.80M", owner:"@刘强", ds:"DNU 导流源", botDaily:false, botWeekly:true, status:"active", type:"qtd-avg" },
+  { id:"m11", group:"用户增长", name:"Global DNU", region:"Organic", direction:"pos", baseline:"17.70M", target:"18.80M", annual:"22.60M", owner:"@刘强", ds:"DNU Organic 源", botDaily:false, botWeekly:true, status:"warning", type:"qtd-avg" },
+  // DNU 次留
+  { id:"m12", group:"用户增长", name:"DNU次留", region:"Global", direction:"pos", baseline:"32.10%", target:"33.50%", annual:"35.80%", owner:"@陈晨", ds:"留存 7d", botDaily:true, botWeekly:true, status:"active", type:"7d-avg",
+    formula:"DNU次留完成度 = 近7dDNU次留 / 季度目标", note:"" },
+  { id:"m13", group:"用户增长", name:"DNU次留", region:"ID", direction:"pos", baseline:"38.40%", target:"39.20%", annual:"41.50%", owner:"@陈晨", ds:"留存 7d", botDaily:true, botWeekly:false, status:"active", type:"7d-avg" },
+  { id:"m14", group:"用户增长", name:"DNU次留", region:"BR", direction:"pos", baseline:"35.20%", target:"36.40%", annual:"38.80%", owner:"@陈晨", ds:"留存 7d", botDaily:true, botWeekly:false, status:"active", type:"7d-avg" },
+  { id:"m15", group:"用户增长", name:"DNU次留", region:"US", direction:"pos", baseline:"42.10%", target:"43.50%", annual:"46.00%", owner:"@陈晨", ds:"留存 7d", botDaily:true, botWeekly:false, status:"active", type:"7d-avg" },
+];
+
+// Persist state in localStorage so edits survive refresh
+const STORAGE_KEY = "pinedrama_metrics_v1";
+let state = (() => {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) return JSON.parse(s);
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(METRICS));
+})();
+function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+const GROUP_CLASS = { "终极指标":"core", "用户增长":"growth", "用户活跃":"engage", "变现":"monetize" };
+const STATUS_LABEL = { active:"启用", warning:"待复核", paused:"已停用" };
+const STATUS_CLASS = { active:"", warning:"warning", paused:"danger" };
+const TYPE_LABEL = { "7d-avg":"近7日均值", "qtd-avg":"QTD 日均值", "income-cumulative":"收入累计" };
+
+let filterGroup = "all", filterRegion = "", filterQuarter = "2026Q2", searchKw = "";
+
+/* ============ Render Table ============ */
+function render() {
+  const tbody = document.getElementById("tbody");
+  let rows = state.filter(m => {
+    if (filterGroup !== "all" && m.group !== filterGroup) return false;
+    if (filterRegion && m.region !== filterRegion) return false;
+    if (searchKw) {
+      const k = searchKw.toLowerCase();
+      if (!(m.name + m.region + (m.owner||"") + m.group).toLowerCase().includes(k)) return false;
+    }
+    return true;
+  });
+  document.getElementById("cnt-all").textContent = state.length;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12" style="padding: 56px 0; text-align:center; color:var(--c-text-3);">没有符合条件的指标</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(m => `
+    <tr data-id="${m.id}">
+      <td><span class="group-tag ${GROUP_CLASS[m.group]||""}">${m.group}</span></td>
+      <td>
+        <div class="metric-name"><a href="#" data-act="edit">${m.name}</a></div>
+        <div class="metric-meta">${TYPE_LABEL[m.type]||"自定义"}</div>
+      </td>
+      <td><span class="region-pill">${m.region}</span></td>
+      <td><span class="direction-chip ${m.direction==='pos'?'pos':'neg'}">${m.direction==='pos'?'↑ 正向':'↓ 负向'}</span></td>
+      <td class="c-num">${m.baseline||'-'}</td>
+      <td class="c-num"><strong>${m.target||'-'}</strong></td>
+      <td class="c-num">${m.annual||'-'}</td>
+      <td>${m.owner||'-'}</td>
+      <td>${m.ds||'-'}</td>
+      <td>
+        ${m.botDaily ? '<span class="region-pill" style="background:#eaf2ff;color:#3370ff">Daily</span>' : ''}
+        ${m.botWeekly ? '<span class="region-pill" style="background:#e6f7f0;color:#00b578;margin-left:4px">Weekly</span>' : ''}
+        ${(!m.botDaily && !m.botWeekly) ? '<span style="color:var(--c-text-3)">-</span>' : ''}
+      </td>
+      <td><span class="status-dot ${STATUS_CLASS[m.status]||''}">${STATUS_LABEL[m.status]||m.status}</span></td>
+      <td class="c-actions">
+        <button class="icon-btn" data-act="edit" title="编辑">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 2l3 3-8 8H3v-3l8-8z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" data-act="dup" title="复制">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M11 5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button class="icon-btn danger" data-act="del" title="删除">
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4h10M6 4V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1m-5 0v9a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+/* ============ Drawer (Edit / Add) ============ */
+let editingId = null;
+const drawer = document.getElementById("drawer");
+const mask = document.getElementById("drawer-mask");
+function openDrawer(id) {
+  editingId = id;
+  const m = id ? state.find(x => x.id === id) : {
+    id: "m" + Date.now(), group: "用户增长", name: "", region: "Global",
+    direction: "pos", baseline: "", target: "", annual: "",
+    owner: "", ds: "", botDaily: false, botWeekly: false, status: "active", type: "7d-avg", formula: "", note: ""
+  };
+  document.getElementById("drawer-title-text").textContent = id ? `编辑 · ${m.name} (${m.region})` : "新增指标";
+  document.getElementById("btn-form-delete").style.display = id ? "inline-flex" : "none";
+  renderForm(m);
+  drawer.classList.add("open");
+  mask.classList.add("open");
+}
+function closeDrawer() {
+  drawer.classList.remove("open");
+  mask.classList.remove("open");
+  editingId = null;
+}
+
+function renderForm(m) {
+  const body = document.getElementById("drawer-body");
+  body.innerHTML = `
+    <div class="drawer-section-title">基础信息</div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>指标名称 <span class="req">*</span></label>
+        <input type="text" id="f-name" value="${escapeHtml(m.name)}" placeholder="如 DAU / DNU次留" />
+      </div>
+      <div class="form-field">
+        <label>分组 <span class="req">*</span></label>
+        <select id="f-group">
+          ${["终极指标","用户增长","用户活跃","变现"].map(g => `<option ${g===m.group?'selected':''}>${g}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>地区 / 维度 <span class="req">*</span></label>
+        <select id="f-region">
+          ${["Global","ID","BR","US","DNU 付费","导流","Organic"].map(r => `<option ${r===m.region?'selected':''}>${r}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-field">
+        <label>负责人</label>
+        <input type="text" id="f-owner" value="${escapeHtml(m.owner||'')}" placeholder="@姓名" />
+      </div>
+    </div>
+
+    <div class="drawer-section-title">指标口径</div>
+    <div class="form-row single">
+      <div class="form-field">
+        <label>指标方向 <span class="form-hint">(决定 OKR 完成度公式)</span></label>
+        <div class="seg" id="seg-direction">
+          <button data-v="pos" class="${m.direction==='pos'?'active':''}">↑ 正向(越大越好)</button>
+          <button data-v="neg" class="${m.direction==='neg'?'active':''}">↓ 负向(越小越好)</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>计算口径 <span class="req">*</span></label>
+        <select id="f-type">
+          <option value="7d-avg" ${m.type==='7d-avg'?'selected':''}>近 7 日均值(T-7 ~ T-1)</option>
+          <option value="qtd-avg" ${m.type==='qtd-avg'?'selected':''}>QTD 日均值</option>
+          <option value="income-cumulative" ${m.type==='income-cumulative'?'selected':''}>收入累计(季度初~T-1 求和)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>数据源</label>
+        <input type="text" id="f-ds" value="${escapeHtml(m.ds||'')}" placeholder="如 TikTok DAU 标准源" />
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-field">
+        <label>OKR 完成度公式 <span class="form-hint" id="formula-hint"></span></label>
+        <div class="formula-card" id="formula-preview"></div>
+      </div>
+    </div>
+    <div class="form-row single">
+      <div class="form-field">
+        <label>口径备注</label>
+        <textarea id="f-note" placeholder="如:目标值=本季度末7天均值;起始值=上季度末7天均值。">${escapeHtml(m.note||'')}</textarea>
+      </div>
+    </div>
+
+    <div class="drawer-section-title">目标值 (2026 Q2)</div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>季度起始值</label>
+        <input type="text" id="f-baseline" value="${escapeHtml(m.baseline||'')}" placeholder="如 1543.15M / 32.10%" />
+        <span class="form-hint">上季度末 7 天均值</span>
+      </div>
+      <div class="form-field">
+        <label>季度目标值 <span class="req">*</span></label>
+        <input type="text" id="f-target" value="${escapeHtml(m.target||'')}" placeholder="如 1685.00M / 33.50%" />
+        <span class="form-hint">本季度末 7 天均值目标</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>2026 年度目标</label>
+        <input type="text" id="f-annual" value="${escapeHtml(m.annual||'')}" />
+      </div>
+      <div class="form-field">
+        <label>2027 年度目标</label>
+        <input type="text" id="f-annual27" value="${escapeHtml(m.annual27||'')}" />
+      </div>
+    </div>
+
+    <div class="drawer-section-title">推送配置</div>
+    <div class="switch-row">
+      <div>
+        <div style="font-size:13px;font-weight:500">Daily Bot 推送</div>
+        <div class="form-hint">当前值=卡片标题日期当天数值;OKR 完成度=最近 7 天均值。</div>
+      </div>
+      <div class="switch ${m.botDaily?'on':''}" id="sw-daily" data-v="${m.botDaily?'1':'0'}"></div>
+    </div>
+    <div class="switch-row">
+      <div>
+        <div style="font-size:13px;font-weight:500">Weekly Bot 推送</div>
+        <div class="form-hint">当前值=卡片标题日期当周日均值;OKR 完成度=当周均值。</div>
+      </div>
+      <div class="switch ${m.botWeekly?'on':''}" id="sw-weekly" data-v="${m.botWeekly?'1':'0'}"></div>
+    </div>
+
+    <div class="drawer-section-title">状态</div>
+    <div class="form-row single">
+      <div class="form-field">
+        <div class="seg" id="seg-status">
+          ${["active","warning","paused"].map(s => `<button data-v="${s}" class="${s===m.status?'active':''}">${STATUS_LABEL[s]}</button>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-section-title">变更记录</div>
+    <div>
+      <div class="audit-item"><span class="who">${escapeHtml(m.owner||'未指定')}</span><span>更新季度目标值</span><span class="when">2 天前</span></div>
+      <div class="audit-item"><span class="who">系统</span><span>从仪表盘同步基线值</span><span class="when">5 天前</span></div>
+      <div class="audit-item"><span class="who">${escapeHtml(m.owner||'未指定')}</span><span>创建指标</span><span class="when">2026-01-12</span></div>
+    </div>
+  `;
+
+  // bind segs
+  body.querySelectorAll('#seg-direction button').forEach(b => b.addEventListener('click', () => {
+    body.querySelectorAll('#seg-direction button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    updateFormulaPreview();
+  }));
+  body.querySelectorAll('#seg-status button').forEach(b => b.addEventListener('click', () => {
+    body.querySelectorAll('#seg-status button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+  // switches
+  document.getElementById('sw-daily').addEventListener('click', e => toggleSwitch(e.currentTarget));
+  document.getElementById('sw-weekly').addEventListener('click', e => toggleSwitch(e.currentTarget));
+  // formula auto-update
+  document.getElementById('f-type').addEventListener('change', updateFormulaPreview);
+  updateFormulaPreview();
+}
+
+function toggleSwitch(el) {
+  const on = el.classList.toggle('on');
+  el.dataset.v = on ? '1' : '0';
+}
+
+function updateFormulaPreview() {
+  const dir = document.querySelector('#seg-direction button.active')?.dataset.v || 'pos';
+  const type = document.getElementById('f-type').value;
+  let txt = "", hint = "";
+  if (type === 'income-cumulative') {
+    txt = "OKR完成度 = 截止当前的收入总和 / 季度收入目标值";
+    hint = "适用直播收入等累计型指标";
+  } else if (dir === 'pos') {
+    txt = "正向指标 · 主公式:\n  OKR完成度 = (近7天均值 - 季度起始值) / (季度目标值 - 季度起始值)\n\n当 季度目标值 ≤ 季度起始值 时:\n  OKR完成度 = (2 × 季度目标值 - 近7天均值 - 季度起始值) / (季度目标值 - 季度起始值)";
+    hint = "正向指标专用";
+  } else {
+    txt = "负向指标 · 主公式:\n  OKR完成度 = (2 × 季度目标值 - 近7天均值 - 季度起始值) / (季度目标值 - 季度起始值)\n\n当 季度目标值 ≤ 季度起始值 时:\n  OKR完成度 = (近7天均值 - 季度起始值) / (季度目标值 - 季度起始值)";
+    hint = "负向指标专用";
+  }
+  document.getElementById('formula-preview').textContent = txt;
+  document.getElementById('formula-hint').textContent = "· " + hint;
+}
+
+function collectForm() {
+  return {
+    name: document.getElementById('f-name').value.trim(),
+    group: document.getElementById('f-group').value,
+    region: document.getElementById('f-region').value,
+    owner: document.getElementById('f-owner').value.trim(),
+    direction: document.querySelector('#seg-direction button.active')?.dataset.v || 'pos',
+    type: document.getElementById('f-type').value,
+    ds: document.getElementById('f-ds').value.trim(),
+    note: document.getElementById('f-note').value.trim(),
+    baseline: document.getElementById('f-baseline').value.trim(),
+    target: document.getElementById('f-target').value.trim(),
+    annual: document.getElementById('f-annual').value.trim(),
+    annual27: document.getElementById('f-annual27').value.trim(),
+    botDaily: document.getElementById('sw-daily').dataset.v === '1',
+    botWeekly: document.getElementById('sw-weekly').dataset.v === '1',
+    status: document.querySelector('#seg-status button.active')?.dataset.v || 'active',
+  };
+}
+
+function saveForm() {
+  const data = collectForm();
+  if (!data.name) { toast("指标名称不能为空", "warning"); return; }
+  if (!data.target) { toast("季度目标值不能为空", "warning"); return; }
+  if (editingId) {
+    const idx = state.findIndex(x => x.id === editingId);
+    state[idx] = { ...state[idx], ...data };
+    toast(`已保存 · ${data.name} (${data.region})`);
+  } else {
+    state.push({ id: "m" + Date.now(), ...data });
+    toast(`已新增 · ${data.name} (${data.region})`);
+  }
+  persist(); render(); closeDrawer();
+}
+
+function deleteCurrent() {
+  if (!editingId) return;
+  const m = state.find(x => x.id === editingId);
+  if (!m) return;
+  if (!confirm(`确定删除指标「${m.name} · ${m.region}」?此操作不可撤销。`)) return;
+  state = state.filter(x => x.id !== editingId);
+  persist(); render(); closeDrawer();
+  toast(`已删除 · ${m.name}`);
+}
+
+/* ============ Toast ============ */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ============ Helpers ============ */
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ============ Wire Events ============ */
+document.getElementById('search-input').addEventListener('input', e => { searchKw = e.target.value; render(); });
+document.getElementById('group-chips').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip'); if (!chip) return;
+  document.querySelectorAll('#group-chips .filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  filterGroup = chip.dataset.group; render();
+});
+document.getElementById('filter-region').addEventListener('change', e => { filterRegion = e.target.value; render(); });
+document.getElementById('filter-quarter').addEventListener('change', e => { filterQuarter = e.target.value; toast(`已切换到 ${filterQuarter}`); });
+document.getElementById('btn-add').addEventListener('click', () => openDrawer(null));
+document.getElementById('btn-import').addEventListener('click', () => toast("批量导入功能演示中"));
+document.getElementById('btn-drawer-close').addEventListener('click', closeDrawer);
+document.getElementById('btn-form-cancel').addEventListener('click', closeDrawer);
+document.getElementById('btn-form-save').addEventListener('click', saveForm);
+document.getElementById('btn-form-delete').addEventListener('click', deleteCurrent);
+mask.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer(); });
+
+document.getElementById('tbody').addEventListener('click', e => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  const id = tr.dataset.id;
+  const target = e.target.closest('[data-act]');
+  if (!target) return;
+  e.preventDefault();
+  const act = target.dataset.act;
+  if (act === 'edit') openDrawer(id);
+  else if (act === 'dup') {
+    const m = state.find(x => x.id === id);
+    const copy = { ...m, id: "m" + Date.now(), name: m.name + " (副本)" };
+    state.push(copy); persist(); render();
+    toast(`已复制 · ${m.name}`);
+  } else if (act === 'del') {
+    if (!confirm(`确定删除指标「${state.find(x=>x.id===id)?.name}」?`)) return;
+    state = state.filter(x => x.id !== id); persist(); render();
+    toast("已删除");
+  }
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Growth Dashboard</title>
+<style>
+  /* ============ Design Tokens ============ */
+  :root {
+    --c-bg:        #f4f6fb;
+    --c-bg-grad-1: #eef2fb;
+    --c-bg-grad-2: #f6f7fc;
+    --c-surface:   #ffffff;
+    --c-surface-2: #fafbfd;
+    --c-border:    #e8eaf0;
+    --c-border-2:  #f0f1f5;
+    --c-text:      #14181f;
+    --c-text-2:    #4e5969;
+    --c-text-3:    #8b909a;
+    --c-primary:   #3370ff;
+    --c-primary-2: #5b8cff;
+    --c-primary-soft: #eaf2ff;
+    --c-success:   #00b578;
+    --c-success-soft: #e6f7f1;
+    --c-danger:    #f53f3f;
+    --c-danger-soft: #fde9e9;
+    --c-warning:   #ff9416;
+
+    --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.04);
+    --shadow-md: 0 2px 8px rgba(20, 24, 31, 0.06), 0 1px 2px rgba(20, 24, 31, 0.04);
+    --shadow-lg: 0 8px 24px rgba(20, 24, 31, 0.08), 0 2px 6px rgba(20, 24, 31, 0.04);
+    --shadow-focus: 0 0 0 3px rgba(51, 112, 255, 0.12);
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, #e3ecff 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #eef2fb 0%, transparent 55%),
+      var(--c-bg);
+    color: var(--c-text);
+    padding: 28px 24px 48px;
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+  }
+
+  .page { max-width: 1640px; margin: 0 auto; }
+
+  /* ============ Card ============ */
+  .card {
+    position: relative;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .dashboard { padding: 22px 24px 18px; }
+
+  .card-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 600; color: var(--c-text);
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--c-border-2);
+    letter-spacing: 0.2px;
+  }
+  .card-title::before {
+    content: "";
+    width: 4px; height: 16px;
+    background: linear-gradient(180deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(51, 112, 255, 0.35);
+  }
+
+  /* ============ Notice ============ */
+  .notice-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 14px 18px 8px;
+    margin-bottom: 14px;
+    transition: box-shadow 0.25s ease;
+  }
+  .notice-card:hover { box-shadow: var(--shadow-lg); }
+  .notice-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--c-border-2);
+  }
+  .notice-head-icon {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(51, 112, 255, 0.25);
+  }
+  .notice-head-icon svg { width: 14px; height: 14px; }
+  .notice-head-text {
+    display: flex; flex-direction: column; gap: 2px;
+    flex: 1;
+  }
+  .notice-head-title {
+    font-size: 14px; font-weight: 600; color: var(--c-text);
+    letter-spacing: 0.2px;
+  }
+  .notice-toggle {
+    border: none; background: transparent;
+    color: var(--c-text-3);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.18s ease;
+  }
+  .notice-toggle:hover { color: var(--c-primary); background: var(--c-primary-soft); }
+  .notice-toggle .chev {
+    width: 8px; height: 8px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+    margin-bottom: 2px;
+  }
+  .notice-card.collapsed .notice-toggle .chev { transform: rotate(-45deg); margin-bottom: -2px; }
+  .notice-card.collapsed .notice-list { display: none; }
+
+  .notice-list { display: flex; flex-direction: column; margin-top: 4px; }
+  .notice-line {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 4px;
+    font-size: 13px;
+    color: var(--c-text-2);
+    line-height: 1.6;
+    border-top: 1px solid rgba(225, 232, 247, 0.6);
+  }
+  .notice-line:first-child { border-top: none; }
+  .notice-line .nl-key {
+    color: var(--c-text); font-weight: 600;
+    font-size: 13px; flex-shrink: 0; min-width: 132px;
+  }
+  .notice-line .nl-key code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    background: var(--c-primary-soft);
+    color: var(--c-primary);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+    font-weight: 700; letter-spacing: 0.2px;
+  }
+  .notice-line .nl-val { flex: 1; color: var(--c-text-2); font-size: 12.5px; word-break: break-word; }
+  .notice-line .nl-val .formula {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; color: var(--c-text);
+  }
+  .notice-line .nl-val .sep { color: #c9cdd4; margin: 0 8px; }
+  .notice-line .nl-val b { color: var(--c-text); font-weight: 600; }
+  .notice-line.contact .nl-key { color: var(--c-text-2); font-weight: 500; }
+  .notice-line.contact .nl-key::before {
+    content: ""; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: #ffb648; margin-right: 8px;
+    vertical-align: middle; box-shadow: 0 0 0 2px rgba(255, 182, 72, 0.18);
+  }
+  .notice-line.metric .nl-key::before {
+    content: ""; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--c-primary); margin-right: 8px;
+    vertical-align: middle; box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.18);
+  }
+  .notice-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #e1e8f7 30%, #e1e8f7 70%, transparent 100%);
+    margin: 6px 0;
+  }
+  .at-mention {
+    display: inline-flex; align-items: center;
+    color: var(--c-primary); font-weight: 600;
+    padding: 1px 6px; border-radius: 4px;
+    margin-left: 2px; cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .at-mention:hover { background: var(--c-primary-soft); }
+
+  /* ============ Period Filters (clickable range picker) ============ */
+  .period-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
+  .period-item { display: flex; align-items: center; gap: 10px; position: relative; }
+  .period-label { color: var(--c-text-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
+
+  .period-range {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px; color: var(--c-text);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+  .period-range:hover { border-color: var(--c-primary); background: #fbfcff; box-shadow: var(--shadow-focus); }
+  .period-range.open { border-color: var(--c-primary); box-shadow: var(--shadow-focus); background: #fff; }
+  .period-range .range-text { font-variant-numeric: tabular-nums; min-width: 92px; text-align: center; }
+  .period-range .arrow { color: var(--c-text-3); font-size: 12px; }
+  .period-range .cal-icon { width: 14px; height: 14px; color: var(--c-text-3); margin-left: 2px; transition: color 0.18s ease; }
+  .period-range:hover .cal-icon, .period-range.open .cal-icon { color: var(--c-primary); }
+
+  .range-panel {
+    position: absolute;
+    top: calc(100% + 8px); left: 0;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 14px;
+    z-index: 80;
+    display: none;
+    width: 320px;
+    animation: ddIn 0.18s ease;
+  }
+  @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .period-item.open .range-panel { display: block; }
+
+  .range-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .range-preset {
+    padding: 5px 12px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-pill);
+    font-size: 12px; color: var(--c-text-2);
+    cursor: pointer; background: var(--c-surface);
+    transition: all 0.18s ease; font-weight: 500;
+  }
+  .range-preset:hover { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-soft); }
+  .range-preset.active {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    border-color: var(--c-primary); color: #fff; font-weight: 600;
+    box-shadow: 0 2px 6px rgba(51, 112, 255, 0.3);
+  }
+  /* ============ Calendar (modern range picker) ============ */
+  .cal-wrap { padding: 4px 2px 0; }
+  .cal-summary {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border-2);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-summary .cal-pill {
+    flex: 1;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    border: 1px solid var(--c-border);
+    color: var(--c-text);
+    text-align: center;
+    transition: all 0.18s ease;
+  }
+  .cal-summary .cal-pill.placeholder { color: var(--c-text-3); }
+  .cal-summary .cal-pill.active { border-color: var(--c-primary); color: var(--c-primary); box-shadow: var(--shadow-focus); }
+  .cal-summary .cal-arrow { color: var(--c-text-3); font-size: 13px; }
+
+  .cal-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 2px 8px;
+  }
+  .cal-nav-btn {
+    width: 26px; height: 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; background: transparent;
+    color: var(--c-text-2); cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: all 0.18s ease;
+  }
+  .cal-nav-btn:hover { background: var(--c-primary-soft); color: var(--c-primary); }
+  .cal-nav-btn svg { width: 12px; height: 12px; }
+  .cal-title {
+    font-size: 13.5px; font-weight: 600;
+    color: var(--c-text); letter-spacing: 0.2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-grid .cal-wd {
+    text-align: center; font-size: 11px; font-weight: 600;
+    color: var(--c-text-3);
+    padding: 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cal-day {
+    position: relative;
+    height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px;
+    color: var(--c-text);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s ease, color 0.15s ease;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+  .cal-day:hover { background: var(--c-primary-soft); color: var(--c-primary); }
+  .cal-day.muted { color: var(--c-text-3); opacity: 0.55; }
+  .cal-day.today {
+    font-weight: 700;
+  }
+  .cal-day.today::after {
+    content: ""; position: absolute; bottom: 4px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--c-primary);
+  }
+  .cal-day.in-range {
+    background: var(--c-primary-soft);
+    color: var(--c-primary);
+    border-radius: 0;
+  }
+  .cal-day.range-start, .cal-day.range-end {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(51, 112, 255, 0.3);
+  }
+  .cal-day.range-start { border-radius: 6px 0 0 6px; }
+  .cal-day.range-end   { border-radius: 0 6px 6px 0; }
+  .cal-day.range-start.range-end { border-radius: 6px; }
+  .cal-day.disabled {
+    color: #c9cdd4; cursor: not-allowed;
+    background: transparent !important;
+  }
+  .cal-day.disabled:hover { background: transparent; color: #c9cdd4; }
+  .range-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--c-border-2); }
+  .range-btn {
+    padding: 6px 14px; border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--c-border); background: var(--c-surface);
+    color: var(--c-text-2); transition: all 0.18s ease;
+  }
+  .range-btn:hover { border-color: var(--c-primary); color: var(--c-primary); }
+  .range-btn.primary {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    color: #fff; border-color: var(--c-primary);
+    box-shadow: 0 2px 6px rgba(51, 112, 255, 0.25);
+  }
+  .range-btn.primary:hover { color: #fff; box-shadow: 0 4px 12px rgba(51, 112, 255, 0.35); }
+
+  /* ============ Header ============ */
+  .header { display: flex; flex-direction: column; gap: 16px; padding-bottom: 18px; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .header-left { display: flex; align-items: flex-start; gap: 14px; flex-direction: column; }
+  .header-title-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .header-title {
+    font-size: 22px; font-weight: 700; color: var(--c-text);
+    letter-spacing: -0.2px;
+    background: linear-gradient(135deg, #1f2329 0%, #4e5969 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+  .header-subtitle {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--c-text-2); font-weight: 500;
+  }
+  .header-subtitle .ready-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--c-success);
+    box-shadow: 0 0 0 3px rgba(0, 181, 120, 0.18);
+  }
+  .header-subtitle b { color: var(--c-text); font-weight: 600; }
+
+  .progress-group { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .progress-item {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; color: var(--c-text-2);
+    padding: 6px 14px;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border-2);
+    border-radius: var(--radius-pill);
+  }
+  .progress-bar { width: 140px; height: 6px; border-radius: 3px; background: #e8eaf0; overflow: hidden; position: relative; }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    border-radius: 3px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    box-shadow: 0 0 8px rgba(51, 112, 255, 0.4);
+  }
+  .progress-bar-inner::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45));
+  }
+  .progress-value { font-weight: 700; color: var(--c-text); min-width: 52px; font-variant-numeric: tabular-nums; }
+
+  .header-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+  .btn {
+    border: 1px solid var(--c-border);
+    background: var(--c-surface);
+    color: var(--c-text);
+    padding: 7px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    transition: all 0.18s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover {
+    border-color: var(--c-primary); color: var(--c-primary);
+    background: var(--c-primary-soft);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(51, 112, 255, 0.15);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+    border-color: var(--c-primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(51, 112, 255, 0.25);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #2a63ee 0%, #4d7eff 100%);
+    color: #fff; box-shadow: 0 4px 12px rgba(51, 112, 255, 0.35);
+  }
+  .btn-primary svg { width: 14px; height: 14px; }
+
+  /* ============ Lang Switch ============ */
+  .lang-switch {
+    display: inline-flex;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+    margin-left: auto;
+  }
+  .lang-switch button {
+    border: none; background: transparent;
+    padding: 4px 14px; cursor: pointer;
+    font-size: 12px; color: var(--c-text-2);
+    border-radius: var(--radius-pill);
+    transition: all 0.2s ease;
+    font-weight: 500;
+    min-width: 38px; line-height: 1.2;
+  }
+  .lang-switch button:hover { color: var(--c-primary); }
+  .lang-switch button.active {
+    background: var(--c-surface); color: var(--c-primary);
+    font-weight: 600; box-shadow: var(--shadow-sm);
+  }
+
+  /* ============ Table ============ */
+  .table-wrap {
+    margin-top: 8px;
+    overflow-x: auto;
+    border: 1px solid var(--c-border-2);
+    border-radius: var(--radius-md);
+    background: var(--c-surface);
+  }
+  .table-wrap::-webkit-scrollbar { height: 8px; }
+  .table-wrap::-webkit-scrollbar-track { background: var(--c-surface-2); }
+  .table-wrap::-webkit-scrollbar-thumb { background: #c9cdd4; border-radius: 4px; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 1400px; }
+  thead tr { background: linear-gradient(180deg, #f7f8fb 0%, #f1f3f7 100%); }
+  th {
+    text-align: center; font-weight: 600;
+    color: var(--c-text-2);
+    padding: 14px 10px; font-size: 12px;
+    border-bottom: 1px solid var(--c-border);
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  th:first-child { text-align: left; padding-left: 20px; }
+  th .sub-period {
+    display: block; color: var(--c-text-3); font-size: 11px;
+    margin-top: 3px; font-weight: 400;
+    text-transform: none; letter-spacing: 0;
+  }
+  td {
+    text-align: center; padding: 18px 10px;
+    border-bottom: 1px solid var(--c-border-2);
+    color: var(--c-text); font-size: 13px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  td:first-child { text-align: left; padding-left: 16px; }
+  tbody tr { transition: background 0.18s ease; }
+  tbody tr:hover { background: #f8faff; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .col-group, .col-name, .col-region { text-align: left; vertical-align: middle; white-space: nowrap; }
+  tbody td.col-group {
+    padding-left: 18px !important;
+    background: linear-gradient(180deg, #fafbfd 0%, #f6f8fc 100%);
+    border-right: 1px solid var(--c-border-2);
+    font-weight: 700; color: var(--c-text); font-size: 13px;
+  }
+  thead th.col-group { text-align: left; padding-left: 18px !important; }
+  .col-group .group-tag { display: inline-flex; align-items: center; gap: 8px; }
+  .col-group .group-tag::before {
+    content: ""; width: 3px; height: 14px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--c-primary) 0%, var(--c-primary-2) 100%);
+  }
+  .col-name {
+    padding-left: 14px !important;
+    font-weight: 600; color: var(--c-text); font-size: 13px;
+    background: var(--c-surface);
+    border-right: 1px solid var(--c-border-2);
+  }
+  .col-name .name-wrap { display: inline-flex; align-items: center; gap: 4px; }
+  .col-name .name-link {
+    color: inherit; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 6px; border-radius: var(--radius-sm);
+    transition: all 0.18s ease;
+  }
+  .col-name .name-link:hover { color: var(--c-primary); background: var(--c-primary-soft); }
+  .col-region {
+    padding-left: 12px !important;
+    color: var(--c-text-2); font-size: 12px; font-weight: 600;
+    border-right: 1px solid var(--c-border-2);
+  }
+  .col-region .region-pill {
+    display: inline-flex; align-items: center;
+    padding: 2px 9px;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-pill);
+    color: var(--c-text-2); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  tbody tr.group-start td { border-top: 2px solid #e1e6ef; }
+  tbody tr.group-start:first-child td { border-top: none; }
+
+  .metric-info {
+    position: relative; display: inline-flex;
+    align-items: center; justify-content: center;
+    width: 14px; height: 14px;
+    color: var(--c-text-3); cursor: help;
+    transition: color 0.18s ease;
+  }
+  .metric-info:hover { color: var(--c-primary); }
+  .metric-info svg { width: 14px; height: 14px; display: block; }
+  .metric-tooltip {
+    visibility: hidden; opacity: 0;
+    position: absolute;
+    bottom: calc(100% + 10px); left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: rgba(20, 24, 31, 0.96);
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 12px; line-height: 1.65;
+    white-space: normal;
+    width: 280px; text-align: left;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.22s ease;
+    z-index: 100; pointer-events: none;
+    font-weight: 400;
+  }
+  .metric-tooltip::after {
+    content: ""; position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(20, 24, 31, 0.96);
+  }
+  .metric-info:hover .metric-tooltip {
+    visibility: visible; opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .metric-tooltip-title { font-weight: 600; margin-bottom: 4px; color: #fff; font-size: 12.5px; }
+  .metric-tooltip-desc { color: #c9cdd4; }
+
+  .rate-below, .rate-meet {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 4px 12px;
+    border-radius: var(--radius-md);
+    font-weight: 700; font-size: 13px;
+    line-height: 1.3; min-width: 80px;
+  }
+  .rate-below { color: var(--c-danger); background: var(--c-danger-soft); border: 1px solid #fbcaca; }
+  .rate-meet { color: var(--c-success); background: var(--c-success-soft); border: 1px solid #c8ecdd; }
+  .rate-label {
+    display: block; font-size: 10.5px;
+    font-weight: 500; margin-top: 2px;
+    opacity: 0.85;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .rate-up, .rate-down {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-weight: 600; font-size: 12px;
+  }
+  .rate-up   { color: var(--c-success); background: var(--c-success-soft); }
+  .rate-down { color: var(--c-danger);  background: var(--c-danger-soft); }
+
+  .trend-cell { width: 160px; }
+  .trend-svg  { width: 130px; height: 40px; vertical-align: middle; }
+  .trend-expand {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px;
+    color: var(--c-text-3); cursor: pointer;
+    margin-left: 6px; font-size: 13px;
+    border-radius: var(--radius-sm);
+    transition: all 0.18s ease;
+  }
+  .trend-expand:hover { color: var(--c-primary); background: var(--c-primary-soft); }
+
+  /* ============ Download Menu ============ */
+  .dl-wrap { position: relative; display: inline-block; }
+  .dl-menu {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    background: #fff;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px rgba(20,24,31,0.14);
+    padding: 8px;
+    min-width: 280px;
+    z-index: 200;
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: all 0.18s ease;
+  }
+  .dl-wrap.open .dl-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+  .dl-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    color: var(--c-text);
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.15s ease;
+  }
+  .dl-item:hover { background: var(--c-bg-soft); color: var(--c-primary); }
+  .dl-item svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--c-primary); }
+  .dl-item .dl-title { font-weight: 500; }
+  .dl-item .dl-desc  { font-size: 12px; color: var(--c-text-muted); margin-top: 2px; }
+  .dl-item-content { display: flex; flex-direction: column; }
+  .dl-divider { height: 1px; background: var(--c-border); margin: 4px 8px; }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: fixed;
+    top: 24px; left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(20, 24, 31, 0.95);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    z-index: 1000;
+    opacity: 0; visibility: hidden;
+    transition: all 0.25s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+  .toast .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-success); box-shadow: 0 0 0 3px rgba(0, 181, 120, 0.25); }
+
+  .footer {
+    margin-top: 20px;
+    padding: 14px 16px;
+    text-align: center;
+    color: var(--c-text-3);
+    font-size: 12px;
+  }
+  .footer .at-user {
+    color: var(--c-primary); font-weight: 600; cursor: pointer;
+    padding: 1px 6px; border-radius: 4px;
+    transition: background 0.18s ease;
+  }
+  .footer .at-user:hover { background: var(--c-primary-soft); }
+
+  @media (max-width: 900px) {
+    body { padding: 16px 12px; }
+    .progress-group { width: 100%; margin: 0; justify-content: flex-start; }
+    .header-actions { width: 100%; flex-wrap: wrap; }
+    .range-panel { min-width: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Card 1: Notice -->
+  <div class="notice-card" id="notice-card">
+    <div class="notice-head">
+      <span class="notice-head-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2.5l2.59 5.25 5.79.84-4.19 4.08.99 5.77L12 15.77l-5.18 2.72.99-5.77L3.62 8.59l5.79-.84L12 2.5z"
+            stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="rgba(255,255,255,0.18)"/>
+        </svg>
+      </span>
+      <div class="notice-head-text">
+        <span class="notice-head-title" data-i18n="okrTracking">OKR Tracking</span>
+      </div>
+      <div class="lang-switch" role="group" aria-label="language">
+        <button class="active" data-lang="en">EN</button>
+        <button data-lang="zh">中文</button>
+      </div>
+      <button class="notice-toggle" id="notice-toggle" type="button">
+        <span data-i18n="collapse">Collapse</span>
+        <span class="chev"></span>
+      </button>
+    </div>
+    <div class="notice-list">
+      <div class="notice-line metric">
+        <span class="nl-key"><code>DAU</code><span data-i18n="completion">完成度</span></span>
+        <span class="nl-val">
+          <span class="formula"><span data-i18n="dauFormulaExpr">(近7天均值 − 起始值) / (目标值 − 起始值)</span></span>
+          <span class="sep">·</span>
+          <span data-i18n-html="dauFormulaMeta"><b>目标值:</b>本季度末7天均值;<b>起始值:</b>上季度末7天均值</span>
+        </span>
+      </div>
+      <div class="notice-line metric">
+        <span class="nl-key"><code>DNU</code><span data-i18n="completion">完成度</span></span>
+        <span class="nl-val">
+          <span class="formula"><span data-i18n="dnuFormulaExpr">QTD日均值 / 目标值</span></span>
+          <span class="sep">·</span>
+          <span data-i18n-html="dnuFormulaMeta"><b>目标值:</b>季度均值</span>
+        </span>
+      </div>
+      <div class="notice-line metric">
+        <span class="nl-key"><code data-i18n="dnuRetention">DNU次留</code><span data-i18n="completion">完成度</span></span>
+        <span class="nl-val">
+          <span class="formula"><span data-i18n="dnuRetFormulaExpr">近7d DNU次留 / 季度目标</span></span>
+        </span>
+      </div>
+      <div class="notice-divider"></div>
+      <div class="notice-line contact">
+        <span class="nl-key" data-i18n="contactGoal">业务目标提报&更新</span>
+        <span class="nl-val">
+          <span data-i18n="contactGoalText">请联系 UG 策略分析</span>
+          <span class="at-mention">@[ph_REAL_NAME_1_ph]</span>
+        </span>
+      </div>
+      <div class="notice-line contact">
+        <span class="nl-key" data-i18n="contactCaliber">目标口径对齐</span>
+        <span class="nl-val">
+          <span data-i18n="contactCaliberText">请联系 UG DS</span>
+          <span class="at-mention">@[ph_REAL_NAME_2_ph]</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Dashboard -->
+  <div class="card dashboard">
+
+    <div class="header">
+      <div class="header-row">
+        <div class="header-left">
+          <div class="header-title-wrap">
+            <span class="header-title" data-i18n="title">Pinedrama</span>
+            <span class="header-subtitle">
+              <span class="ready-dot"></span>
+              <span data-i18n-html="dataReadySub">当前数据就绪时间为 <b>0509</b></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn" data-i18n="editTarget" id="btn-edit-target">Edit Target Value</button>
+          <button class="btn" data-i18n="embed">Embed the Dashboard</button>
+          <div class="dl-wrap" id="dl-wrap">
+            <button class="btn btn-primary" id="btn-download">
+              <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 2v8m0 0L5 7m3 3l3-3M3 12.5v.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-.5"
+                  stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span data-i18n="download">Download</span>
+            </button>
+            <div class="dl-menu" id="dl-menu">
+              <a class="dl-item" id="dl-open-feishu" href="https://bytedance.larkoffice.com/sheets/LX5Jssjn0hxPzrtonqilBTvggUd" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h6m0 0v6m0-6L7 9M3 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <div class="dl-item-content">
+                  <span class="dl-title" data-i18n="dlOpenFeishu">Open Feishu Sheet</span>
+                  <span class="dl-desc" data-i18n="dlOpenFeishuDesc">View / share / download in Feishu</span>
+                </div>
+              </a>
+              <div class="dl-item" id="dl-copy-link">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 10L10 6M5 11l-2-2a2 2 0 0 1 0-3l2-2m6 6l2-2a2 2 0 0 0 0-3l-2-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <div class="dl-item-content">
+                  <span class="dl-title" data-i18n="dlCopyLink">Copy Sheet Link</span>
+                  <span class="dl-desc" data-i18n="dlCopyLinkDesc">Paste into a new tab if pop-up is blocked</span>
+                </div>
+              </div>
+              <div class="dl-divider"></div>
+              <div class="dl-item" id="dl-local-xlsx">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 12.5v.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <div class="dl-item-content">
+                  <span class="dl-title" data-i18n="dlLocalXlsx">Download .xlsx to Local</span>
+                  <span class="dl-desc" data-i18n="dlLocalXlsxDesc">Works inside embedded preview</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-row">
+        <div class="period-filters">
+          <!-- Current Period -->
+          <div class="period-item" data-picker="current">
+            <span class="period-label" data-i18n="currentPeriod">Current Period</span>
+            <div class="period-range" data-trigger="current" tabindex="0">
+              <span class="range-text" id="cur-text">2026-04-30</span>
+              <span class="arrow">→</span>
+              <span class="range-text" id="cur-end-text">2026-05-06</span>
+              <svg class="cal-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M2 6.5h12" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M5.5 2v3M10.5 2v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="range-panel">
+              <div class="range-presets" data-preset-group="current">
+                <button class="range-preset" data-preset="last7">最近有数7天</button>
+                <button class="range-preset" data-preset="last14">最近有数14天</button>
+                <button class="range-preset" data-preset="last30">最近30天</button>
+                <button class="range-preset" data-preset="qtd">本季度</button>
+                <button class="range-preset" data-preset="ytd">本年度</button>
+              </div>
+              <div class="cal-wrap">
+                <div class="cal-summary">
+                  <span class="cal-pill placeholder" data-summary="start">开始日期</span>
+                  <span class="cal-arrow">→</span>
+                  <span class="cal-pill placeholder" data-summary="end">结束日期</span>
+                </div>
+                <div class="cal-nav">
+                  <button class="cal-nav-btn" data-nav="prev" aria-label="prev month">
+                    <svg viewBox="0 0 12 12" fill="none"><path d="M7.5 2L3.5 6l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <span class="cal-title" data-cal-title></span>
+                  <button class="cal-nav-btn" data-nav="next" aria-label="next month">
+                    <svg viewBox="0 0 12 12" fill="none"><path d="M4.5 2l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="cal-grid" data-cal-grid></div>
+              </div>
+              <input type="hidden" id="cur-start" value="2026-04-30" />
+              <input type="hidden" id="cur-end" value="2026-05-06" />
+              <div class="range-actions">
+                <button class="range-btn" data-action="cancel" data-target="current">取消</button>
+                <button class="range-btn primary" data-action="apply" data-target="current">应用</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Observe Period -->
+          <div class="period-item" data-picker="observe">
+            <span class="period-label" data-i18n="observePeriod">Observe Period</span>
+            <div class="period-range" data-trigger="observe" tabindex="0">
+              <span class="range-text" id="obs-text">2026-04-23</span>
+              <span class="arrow">→</span>
+              <span class="range-text" id="obs-end-text">2026-04-29</span>
+              <svg class="cal-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M2 6.5h12" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M5.5 2v3M10.5 2v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="range-panel">
+              <div class="range-presets" data-preset-group="observe">
+                <button class="range-preset" data-preset="last7">最近有数7天</button>
+                <button class="range-preset" data-preset="last14">最近有数14天</button>
+                <button class="range-preset" data-preset="last30">最近30天</button>
+                <button class="range-preset" data-preset="qtd">本季度</button>
+                <button class="range-preset" data-preset="ytd">本年度</button>
+              </div>
+              <div class="cal-wrap">
+                <div class="cal-summary">
+                  <span class="cal-pill placeholder" data-summary="start">开始日期</span>
+                  <span class="cal-arrow">→</span>
+                  <span class="cal-pill placeholder" data-summary="end">结束日期</span>
+                </div>
+                <div class="cal-nav">
+                  <button class="cal-nav-btn" data-nav="prev" aria-label="prev month">
+                    <svg viewBox="0 0 12 12" fill="none"><path d="M7.5 2L3.5 6l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <span class="cal-title" data-cal-title></span>
+                  <button class="cal-nav-btn" data-nav="next" aria-label="next month">
+                    <svg viewBox="0 0 12 12" fill="none"><path d="M4.5 2l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="cal-grid" data-cal-grid></div>
+              </div>
+              <input type="hidden" id="obs-start" value="2026-04-23" />
+              <input type="hidden" id="obs-end" value="2026-04-29" />
+              <div class="range-actions">
+                <button class="range-btn" data-action="cancel" data-target="observe">取消</button>
+                <button class="range-btn primary" data-action="apply" data-target="observe">应用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="progress-group">
+          <div class="progress-item">
+            <span data-i18n="qtd">Quarter to Date%</span>
+            <div class="progress-bar"><div class="progress-bar-inner" style="width:39.56%"></div></div>
+            <span class="progress-value">39.56%</span>
+          </div>
+          <div class="progress-item">
+            <span data-i18n="ytd">Year to Date%</span>
+            <div class="progress-bar"><div class="progress-bar-inner" style="width:34.52%"></div></div>
+            <span class="progress-value">34.52%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="growth-table">
+        <thead>
+          <tr>
+            <th colspan="3" class="col-group" data-i18n="keyMetrics">Key Metrics</th>
+            <th data-period-col data-period="2026-03-25 ~ 2026-03-31"><span data-i18n="endLastQuarter">End of Last Quarter</span><span class="sub-period">03-25–03-31</span></th>
+            <th data-i18n="quarterOKR">Quarter OKR</th>
+            <th data-period-col data-period="2026-04-30 ~ 2026-05-06" id="th-current-period"><span data-i18n="currentPeriod">Current Period</span><span class="sub-period">04-30–05-06</span></th>
+            <th data-i18n="quarterCompletion">Quarter OKR Completion Rate</th>
+            <th data-period-col data-period="2026-04-23 ~ 2026-04-29" id="th-observe-period"><span data-i18n="observePeriod">Observe Period</span><span class="sub-period">04-23–04-29</span></th>
+            <th data-i18n="growthRate">Growth Rate</th>
+            <th data-i18n="annualOKR">Annual OKR</th>
+            <th data-i18n="annualCompletion">Annual OKR Completion Rate</th>
+            <th data-i18n="annual2027">Annual OKR 2027</th>
+            <th data-i18n="annual2028">Annual OKR 2028</th>
+            <th data-period-col data-period="2026-03-08 ~ 2026-05-02"><span data-i18n="weeklyTrend">Weekly Trend</span><span class="sub-period">03-08–05-02</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-group" rowspan="4"><span class="group-tag" data-i18n="groupCore">终极指标</span></td>
+            <td class="col-name" rowspan="4"><span class="name-wrap"><a class="name-link" href="https://tiktokdata-va.tiktok-row.net/app/b5e4ad72/50076999" target="_blank" rel="noopener noreferrer" data-i18n="dau">DAU</a><span class="metric-info"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="4.8" r="0.9" fill="currentColor"/><rect x="7.3" y="6.6" width="1.4" height="5.2" rx="0.7" fill="currentColor"/></svg><span class="metric-tooltip"><span class="metric-tooltip-title" data-i18n="dauCaliberTitle">DAU 指标说明</span><span class="metric-tooltip-desc" data-i18n="dauCaliberDesc">完成度=(近7天均值-起始值)/(目标值-起始值)<br/>目标值:本季度末7天均值;起始值:上季度末7天均值</span></span></span></span></td>
+            <td class="col-region"><span class="region-pill">Global</span></td>
+            <td>1,543.15M</td>
+            <td>1,589.00M</td>
+            <td><strong>1,558.89M</strong></td>
+            <td><span class="rate-below">34.34%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>1,554.42M</td>
+            <td><span class="rate-up">↑ 0.29%</span></td>
+            <td>1,685.00M</td>
+            <td><span class="rate-below">34.23%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>1,850.00M</td>
+            <td>2,000.00M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,26.6 16,24.8 32,21.9 48,19.0 64,16.8 80,14.3 96,12.5 112,10.7 130,8.7"/><circle cx="130" cy="8.7" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">ID</span></td>
+            <td>420.10M</td><td>432.00M</td><td><strong>428.55M</strong></td>
+            <td><span class="rate-meet">82.40%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>427.10M</td><td><span class="rate-up">↑ 0.34%</span></td><td>455.00M</td>
+            <td><span class="rate-meet">88.10%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>490.00M</td><td>525.00M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,26.3 16,23.9 32,22.1 48,19.5 64,17.1 80,15.0 96,12.6 112,10.3 130,8.7"/><circle cx="130" cy="8.7" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">BR</span></td>
+            <td>210.30M</td><td>218.00M</td><td><strong>215.40M</strong></td>
+            <td><span class="rate-below">66.20%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>214.20M</td><td><span class="rate-up">↑ 0.56%</span></td><td>230.00M</td>
+            <td><span class="rate-below">70.50%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>248.00M</td><td>265.00M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,24.0 16,21.8 32,19.3 48,16.7 64,14.8 80,13.2 96,10.8 112,9.1 130,7.1"/><circle cx="130" cy="7.1" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">US</span></td>
+            <td>130.27M</td><td>132.50M</td><td><strong>132.07M</strong></td>
+            <td><span class="rate-meet">80.69%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>132.00M</td><td><span class="rate-up">↑ 0.05%</span></td><td>132.40M</td>
+            <td><span class="rate-meet">92.90%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>147.70M</td><td>155.80M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,23.1 16,20.3 32,17.7 48,15.8 64,13.8 80,11.2 96,8.5 112,7.0 130,5.3"/><circle cx="130" cy="5.3" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr class="group-start">
+            <td class="col-group" rowspan="11"><span class="group-tag" data-i18n="groupGrowth">用户增长</span></td>
+            <td class="col-name" rowspan="4"><span class="name-wrap"><a class="name-link" href="https://tiktokdata-va.tiktok-row.net/app/b5e4ad72/50076999" target="_blank" rel="noopener noreferrer" data-i18n="dnu">DNU</a><span class="metric-info"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="4.8" r="0.9" fill="currentColor"/><rect x="7.3" y="6.6" width="1.4" height="5.2" rx="0.7" fill="currentColor"/></svg><span class="metric-tooltip"><span class="metric-tooltip-title" data-i18n="dnuCaliberTitle">DNU 指标说明</span><span class="metric-tooltip-desc" data-i18n="dnuCaliberDesc">完成度=QTD日均值/目标值<br/>目标值:季度均值</span></span></span></span></td>
+            <td class="col-region"><span class="region-pill">Global</span></td>
+            <td>28.40M</td><td>30.20M</td><td><strong>29.55M</strong></td>
+            <td><span class="rate-below">70.20%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>29.20M</td><td><span class="rate-up">↑ 1.20%</span></td><td>32.00M</td>
+            <td><span class="rate-below">75.40%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>35.50M</td><td>38.00M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,27.2 16,25.2 32,22.5 48,19.5 64,17.6 80,14.9 96,12.9 112,11.2 130,9.2"/><circle cx="130" cy="9.2" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">ID</span></td>
+            <td>8.10M</td><td>8.60M</td><td><strong>8.55M</strong></td>
+            <td><span class="rate-meet">88.30%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>8.40M</td><td><span class="rate-up">↑ 1.78%</span></td><td>9.20M</td>
+            <td><span class="rate-meet">90.10%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>9.80M</td><td>10.50M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,26.4 16,23.6 32,22.1 48,19.1 64,16.4 80,14.8 96,12.1 112,9.4 130,7.6"/><circle cx="130" cy="7.6" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">BR</span></td>
+            <td>4.20M</td><td>4.50M</td><td><strong>4.42M</strong></td>
+            <td><span class="rate-below">76.00%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>4.38M</td><td><span class="rate-up">↑ 0.91%</span></td><td>4.85M</td>
+            <td><span class="rate-meet">80.20%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>5.10M</td><td>5.40M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,26.1 16,23.8 32,20.8 48,18.3 64,16.1 80,14.1 96,12.4 112,9.4 130,6.8"/><circle cx="130" cy="6.8" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">US</span></td>
+            <td>3.05M</td><td>3.20M</td><td><strong>3.18M</strong></td>
+            <td><span class="rate-meet">90.40%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>3.15M</td><td><span class="rate-up">↑ 0.95%</span></td><td>3.40M</td>
+            <td><span class="rate-meet">92.10%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>3.65M</td><td>3.90M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,25.3 16,22.6 32,19.8 48,17.7 64,15.8 80,14.0 96,12.4 112,10.5 130,8.7"/><circle cx="130" cy="8.7" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-name" rowspan="3"><span class="name-wrap"><a class="name-link" href="https://tiktokdata-va.tiktok-row.net/app/b5e4ad72/50076999" target="_blank" rel="noopener noreferrer" data-i18n="globalDnu">Global DNU</a><span class="metric-info"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="4.8" r="0.9" fill="currentColor"/><rect x="7.3" y="6.6" width="1.4" height="5.2" rx="0.7" fill="currentColor"/></svg><span class="metric-tooltip"><span class="metric-tooltip-title" data-i18n="dnuCaliberTitle">DNU 指标说明</span><span class="metric-tooltip-desc" data-i18n="dnuCaliberDesc">完成度=QTD日均值/目标值<br/>目标值:季度均值</span></span></span></span></td>
+            <td class="col-region"><span class="region-pill">DNU 付费</span></td>
+            <td>4.20M</td><td>4.50M</td><td><strong>4.40M</strong></td>
+            <td><span class="rate-below">78.00%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>4.36M</td><td><span class="rate-up">↑ 0.92%</span></td><td>4.80M</td>
+            <td><span class="rate-meet">82.30%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>5.10M</td><td>5.40M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,24.1 16,21.9 32,19.6 48,17.9 64,15.7 80,12.7 96,10.4 112,8.1 130,5.4"/><circle cx="130" cy="5.4" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">导流</span></td>
+            <td>6.50M</td><td>6.90M</td><td><strong>6.85M</strong></td>
+            <td><span class="rate-meet">85.20%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>6.80M</td><td><span class="rate-up">↑ 0.74%</span></td><td>7.30M</td>
+            <td><span class="rate-meet">89.40%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>7.80M</td><td>8.20M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,27.1 16,25.0 32,22.3 48,20.4 64,18.2 80,16.3 96,14.0 112,12.4 130,10.2"/><circle cx="130" cy="10.2" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">Organic</span></td>
+            <td>17.70M</td><td>18.80M</td><td><strong>18.30M</strong></td>
+            <td><span class="rate-below">66.40%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>18.04M</td><td><span class="rate-up">↑ 1.44%</span></td><td>19.90M</td>
+            <td><span class="rate-below">70.10%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>22.60M</td><td>24.40M</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,26.3 16,24.4 32,21.5 48,19.3 64,17.2 80,14.8 96,13.0 112,11.2 130,9.1"/><circle cx="130" cy="9.1" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-name" rowspan="4"><span class="name-wrap"><a class="name-link" href="https://tiktokdata-va.tiktok-row.net/app/b5e4ad72/50076999" target="_blank" rel="noopener noreferrer" data-i18n="dnuRetention">DNU次留</a><span class="metric-info"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="4.8" r="0.9" fill="currentColor"/><rect x="7.3" y="6.6" width="1.4" height="5.2" rx="0.7" fill="currentColor"/></svg><span class="metric-tooltip"><span class="metric-tooltip-title" data-i18n="dnuRetentionCaliberTitle">DNU次留指标说明</span><span class="metric-tooltip-desc" data-i18n="dnuRetentionCaliberDesc">DNU次留完成度=近7dDNU次留/季度目标</span></span></span></span></td>
+            <td class="col-region"><span class="region-pill">Global</span></td>
+            <td>32.10%</td><td>33.50%</td><td><strong>33.10%</strong></td>
+            <td><span class="rate-below">74.20%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>32.85%</td><td><span class="rate-up">↑ 0.76%</span></td><td>34.50%</td>
+            <td><span class="rate-below">78.40%<span class="rate-label" data-i18n="below">Below Expectation</span></span></td>
+            <td>35.80%</td><td>37.00%</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,25.8 16,23.3 32,20.8 48,18.3 64,15.4 80,12.8 96,11.1 112,9.2 130,7.1"/><circle cx="130" cy="7.1" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">ID</span></td>
+            <td>38.40%</td><td>39.20%</td><td><strong>39.05%</strong></td>
+            <td><span class="rate-meet">88.10%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>38.90%</td><td><span class="rate-up">↑ 0.39%</span></td><td>40.00%</td>
+            <td><span class="rate-meet">91.20%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>41.50%</td><td>42.80%</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,25.5 16,22.7 32,20.1 48,18.5 64,16.2 80,14.4 96,11.5 112,8.8 130,6.8"/><circle cx="130" cy="6.8" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">BR</span></td>
+            <td>35.20%</td><td>36.40%</td><td><strong>36.10%</strong></td>
+            <td><span class="rate-meet">80.40%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>35.95%</td><td><span class="rate-up">↑ 0.42%</span></td><td>37.50%</td>
+            <td><span class="rate-meet">84.20%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>38.80%</td><td>40.00%</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#3370ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,24.1 16,22.5 32,20.0 48,18.1 64,15.7 80,14.0 96,11.0 112,8.5 130,6.5"/><circle cx="130" cy="6.5" r="3" fill="#3370ff" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+          <tr>
+            <td class="col-region"><span class="region-pill">US</span></td>
+            <td>42.10%</td><td>43.50%</td><td><strong>43.20%</strong></td>
+            <td><span class="rate-meet">85.00%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>43.05%</td><td><span class="rate-up">↑ 0.35%</span></td><td>44.50%</td>
+            <td><span class="rate-meet">89.30%<span class="rate-label" data-i18n="meet">Meet Expectation</span></span></td>
+            <td>46.00%</td><td>47.50%</td>
+            <td class="trend-cell"><svg class="trend-svg" viewBox="0 0 130 40" preserveAspectRatio="none"><polyline fill="none" stroke="#00b578" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="0,27.2 16,25.4 32,23.7 48,22.0 64,19.4 80,16.6 96,13.6 112,11.1 130,8.6"/><circle cx="130" cy="8.6" r="3" fill="#00b578" stroke="#fff" stroke-width="1.5"/></svg><span class="trend-expand">⤢</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span data-i18n="footerPrefix">Generated by AI. For any issues, please contact</span>
+    <span class="at-user">@蒯哥</span>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toast-msg"></span></div>
+
+<!-- SheetJS for xlsx export (Feishu-compatible workbook) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+  /* ============ I18N ============ */
+  const I18N = {
+    en: {
+      okrTracking: "OKR Tracking", collapse: "Collapse", expand: "Expand",
+      dauFormulaExpr: "(Trailing 7-day avg − Baseline) / (Target − Baseline)",
+      dauFormulaMeta: "<b>Target:</b> 7-day avg at end of current quarter; <b>Baseline:</b> 7-day avg at end of last quarter",
+      dnuFormulaExpr: "QTD daily avg / Target",
+      dnuFormulaMeta: "<b>Target:</b> quarterly daily average",
+      dnuRetFormulaExpr: "Trailing 7-day DNU retention / Quarterly target",
+      contactGoal: "Goal Submit & Update", contactGoalText: "Contact UG Strategy Analysis",
+      contactCaliber: "Caliber Alignment", contactCaliberText: "Contact UG DS",
+      completion: "Completion", title: "Pinedrama",
+      dataReadySub: "Data ready as of <b>05-09</b>",
+      qtd: "Quarter to Date%", ytd: "Year to Date%",
+      editTarget: "Edit Target Value", embed: "Embed the Dashboard", download: "Download",
+      keyMetrics: "Key Metrics", endLastQuarter: "End of Last Quarter",
+      quarterOKR: "Quarter OKR", currentPeriod: "Current Period",
+      quarterCompletion: "Quarter OKR Completion Rate",
+      observePeriod: "Observe Period", growthRate: "Growth Rate",
+      annualOKR: "Annual OKR", annualCompletion: "Annual OKR Completion Rate",
+      annual2027: "Annual OKR 2027", annual2028: "Annual OKR 2028",
+      weeklyTrend: "Weekly Trend",
+      dau: "DAU", dnu: "DNU", globalDnu: "Global DNU", dnuRetention: "DNU Retention",
+      groupCore: "Ultimate Metrics", groupGrowth: "User Growth",
+      below: "Below Expectation", meet: "Meet Expectation",
+      dauCaliberTitle: "DAU Definition",
+      dauCaliberDesc: "Completion = (Trailing 7-day avg − Baseline) / (Target − Baseline)<br/>Target: 7-day avg at end of current quarter; Baseline: 7-day avg at end of last quarter.",
+      dnuCaliberTitle: "DNU Definition",
+      dnuCaliberDesc: "Completion = QTD daily avg / Target<br/>Target: quarterly daily average.",
+      dnuRetentionCaliberTitle: "DNU Retention Definition",
+      dnuRetentionCaliberDesc: "Completion = Trailing 7-day DNU retention / Quarterly target.",
+      preset_last7: "Last 7d (with data)",
+      preset_last14: "Last 14d (with data)",
+      preset_last30: "Last 30 Days",
+      preset_qtd: "QTD", preset_ytd: "YTD",
+      btn_cancel: "Cancel", btn_apply: "Apply",
+      toast_export_ok: "Exported · ",
+      toast_applied: "Range applied",
+      dlOpenFeishu: "Open Feishu Sheet",
+      dlOpenFeishuDesc: "View / share / download in Feishu",
+      dlCopyLink: "Copy Sheet Link",
+      dlCopyLinkDesc: "Paste into a new tab if pop-up is blocked",
+      dlLocalXlsx: "Download .xlsx to Local",
+      dlLocalXlsxDesc: "Works inside embedded preview",
+      toast_link_copied: "Sheet link copied — paste into a new tab",
+      footerPrefix: "Generated by AI. For any issues, please contact"
+    },
+    zh: {
+      okrTracking: "OKR 追踪", collapse: "收起", expand: "展开",
+      dauFormulaExpr: "(近7天均值 − 起始值) / (目标值 − 起始值)",
+      dauFormulaMeta: "<b>目标值:</b>本季度末7天均值;<b>起始值:</b>上季度末7天均值",
+      dnuFormulaExpr: "QTD日均值 / 目标值",
+      dnuFormulaMeta: "<b>目标值:</b>季度均值",
+      dnuRetFormulaExpr: "近7d DNU次留 / 季度目标",
+      contactGoal: "业务目标提报&更新", contactGoalText: "请联系 UG 策略分析",
+      contactCaliber: "目标口径对齐", contactCaliberText: "请联系 UG DS",
+      completion: "完成度", title: "Pinedrama",
+      dataReadySub: "当前数据就绪时间为 <b>05-09</b>",
+      qtd: "季度完成率%", ytd: "年度完成率%",
+      editTarget: "编辑目标值", embed: "嵌入仪表盘", download: "下载",
+      keyMetrics: "关键指标", endLastQuarter: "上季度末",
+      quarterOKR: "季度 OKR", currentPeriod: "当前周期",
+      quarterCompletion: "季度 OKR 完成率",
+      observePeriod: "观察周期", growthRate: "增长率",
+      annualOKR: "年度 OKR", annualCompletion: "年度 OKR 完成率",
+      annual2027: "2027 年度 OKR", annual2028: "2028 年度 OKR",
+      weeklyTrend: "周趋势",
+      dau: "DAU", dnu: "DNU", globalDnu: "Global DNU", dnuRetention: "DNU 次留",
+      groupCore: "终极指标", groupGrowth: "用户增长",
+      below: "低于预期", meet: "达到预期",
+      dauCaliberTitle: "DAU 指标说明",
+      dauCaliberDesc: "完成度=(近7天均值-起始值)/(目标值-起始值)<br/>目标值:本季度末7天均值;起始值:上季度末7天均值",
+      dnuCaliberTitle: "DNU 指标说明",
+      dnuCaliberDesc: "完成度=QTD日均值/目标值<br/>目标值:季度均值",
+      dnuRetentionCaliberTitle: "DNU次留指标说明",
+      dnuRetentionCaliberDesc: "DNU次留完成度=近7dDNU次留/季度目标",
+      preset_last7: "最近有数 7 天",
+      preset_last14: "最近有数 14 天",
+      preset_last30: "近 30 天",
+      preset_qtd: "本季度", preset_ytd: "本年度",
+      btn_cancel: "取消", btn_apply: "应用",
+      toast_export_ok: "已导出 · ",
+      toast_applied: "已应用筛选",
+      dlOpenFeishu: "在飞书中打开表格",
+      dlOpenFeishuDesc: "在飞书中查看 / 分享 / 下载",
+      dlCopyLink: "复制表格链接",
+      dlCopyLinkDesc: "若被浏览器拦截,粘贴到新标签即可打开",
+      dlLocalXlsx: "下载 .xlsx 到本地",
+      dlLocalXlsxDesc: "在嵌入式预览中也可用",
+      toast_link_copied: "已复制表格链接,粘贴到新标签打开即可",
+      footerPrefix: "AI 生成,如有问题请联系"
+    }
+  };
+
+  let currentLang = 'en';
+  // Data ready date — anchor for "Last Nd (with data)" presets. 0509 -> 2026-05-09
+  const DATA_READY_DATE = '2026-05-09';
+
+  /* Calendar constants & state — declared early to avoid TDZ during applyLang() */
+  var WEEKDAYS_EN = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  var WEEKDAYS_ZH = ['日','一','二','三','四','五','六'];
+  var MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var CAL_STATE = {
+    current: { start: '2026-04-30', end: '2026-05-06', hover: null, viewYear: 2026, viewMonth: 4, awaitingEnd: false },
+    observe: { start: '2026-04-23', end: '2026-04-29', hover: null, viewYear: 2026, viewMonth: 3, awaitingEnd: false }
+  };
+  var PICKER_CFG = {
+    current: { trigger: 'cur-text', triggerEnd: 'cur-end-text', startInput: 'cur-start', endInput: 'cur-end', th: 'th-current-period' },
+    observe: { trigger: 'obs-text', triggerEnd: 'obs-end-text', startInput: 'obs-start', endInput: 'obs-end', th: 'th-observe-period' }
+  };
+
+  function applyLang(lang) {
+    currentLang = lang;
+    const dict = I18N[lang] || I18N.en;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] === undefined) return;
+      if (el.classList.contains('metric-tooltip-desc')) el.innerHTML = dict[key];
+      else el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const key = el.getAttribute('data-i18n-html');
+      if (dict[key] !== undefined) el.innerHTML = dict[key];
+    });
+    // Preset labels
+    document.querySelectorAll('.range-preset').forEach(b => {
+      const k = 'preset_' + b.dataset.preset;
+      if (dict[k]) b.textContent = dict[k];
+    });
+    // Action button labels
+    document.querySelectorAll('.range-btn[data-action="cancel"]').forEach(b => b.textContent = dict.btn_cancel);
+    document.querySelectorAll('.range-btn[data-action="apply"]').forEach(b => b.textContent = dict.btn_apply);
+
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('.lang-switch button').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    // Re-render calendars (weekday/month labels switch)
+    if (typeof renderCalendar === 'function' && typeof CAL_STATE !== 'undefined') {
+      Object.keys(CAL_STATE).forEach(t => renderCalendar(t));
+    }
+  }
+  document.querySelectorAll('.lang-switch button').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+  });
+  applyLang('en');
+
+  /* ============ Toast ============ */
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ============ Range Picker ============ */
+  function fmtDate(d) {
+    const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function shiftDays(dateStr, days) {
+    const d = new Date(dateStr); d.setDate(d.getDate() + days); return fmtDate(d);
+  }
+  function quarterStart(dateStr) {
+    const d = new Date(dateStr);
+    const q = Math.floor(d.getMonth() / 3);
+    return fmtDate(new Date(d.getFullYear(), q * 3, 1));
+  }
+  function yearStart(dateStr) {
+    const d = new Date(dateStr);
+    return fmtDate(new Date(d.getFullYear(), 0, 1));
+  }
+
+  function presetRange(name) {
+    const anchor = DATA_READY_DATE;
+    switch (name) {
+      case 'last7':  return [shiftDays(anchor, -6), anchor];
+      case 'last14': return [shiftDays(anchor, -13), anchor];
+      case 'last30': return [shiftDays(anchor, -29), anchor];
+      case 'qtd':    return [quarterStart(anchor), anchor];
+      case 'ytd':    return [yearStart(anchor), anchor];
+    }
+    return null;
+  }
+
+  // Picker DOM id config (declared at top to avoid TDZ in applyLang -> renderCalendar)
+
+  function closeAllPickers(except) {
+    document.querySelectorAll('.period-item').forEach(it => {
+      if (it !== except) {
+        it.classList.remove('open');
+        const trig = it.querySelector('.period-range');
+        if (trig) trig.classList.remove('open');
+      }
+    });
+  }
+
+  document.querySelectorAll('.period-range[data-trigger]').forEach(trig => {
+    trig.addEventListener('click', e => {
+      e.stopPropagation();
+      const item = trig.closest('.period-item');
+      const isOpen = item.classList.contains('open');
+      closeAllPickers(item);
+      if (isOpen) { item.classList.remove('open'); trig.classList.remove('open'); }
+      else { item.classList.add('open'); trig.classList.add('open'); }
+    });
+  });
+
+  // Click inside panel shouldn't close it
+  document.querySelectorAll('.range-panel').forEach(p => {
+    p.addEventListener('click', e => e.stopPropagation());
+  });
+  document.addEventListener('click', () => closeAllPickers(null));
+
+  // Preset click
+  document.querySelectorAll('.range-presets').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('.range-preset');
+      if (!btn) return;
+      const target = group.dataset.presetGroup;
+      const range = presetRange(btn.dataset.preset);
+      if (!range) return;
+      const cfg = PICKER_CFG[target];
+      document.getElementById(cfg.startInput).value = range[0];
+      document.getElementById(cfg.endInput).value = range[1];
+      group.querySelectorAll('.range-preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // Refresh calendar UI for this picker
+      const state = CAL_STATE[target];
+      state.start = range[0];
+      state.end = range[1];
+      state.hover = null;
+      // Jump view to start month
+      const sd = new Date(range[0]);
+      state.viewYear = sd.getFullYear();
+      state.viewMonth = sd.getMonth();
+      renderCalendar(target);
+    });
+  });
+
+  /* ============ Calendar (range select) ============ */
+  function dateLE(a, b) { return a <= b; }
+  function inRange(d, s, e) { return s && e && d >= s && d <= e; }
+
+  function renderCalendar(target) {
+    const item = document.querySelector(`.period-item[data-picker="${target}"]`);
+    if (!item) return;
+    const grid = item.querySelector('[data-cal-grid]');
+    const titleEl = item.querySelector('[data-cal-title]');
+    const state = CAL_STATE[target];
+
+    // Title
+    if (currentLang === 'zh') {
+      titleEl.textContent = `${state.viewYear} 年 ${state.viewMonth + 1} 月`;
+    } else {
+      titleEl.textContent = `${MONTHS_EN[state.viewMonth]} ${state.viewYear}`;
+    }
+
+    // Weekday header
+    const wd = currentLang === 'zh' ? WEEKDAYS_ZH : WEEKDAYS_EN;
+    let html = '';
+    wd.forEach(w => { html += `<div class="cal-wd">${w}</div>`; });
+
+    // Days
+    const firstOfMonth = new Date(state.viewYear, state.viewMonth, 1);
+    const startWeekday = firstOfMonth.getDay();
+    const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(state.viewYear, state.viewMonth, 0).getDate();
+
+    const cells = [];
+    for (let i = startWeekday - 1; i >= 0; i--) {
+      const day = prevMonthDays - i;
+      const d = new Date(state.viewYear, state.viewMonth - 1, day);
+      cells.push({ ds: fmtDate(d), label: day, muted: true });
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(state.viewYear, state.viewMonth, day);
+      cells.push({ ds: fmtDate(d), label: day, muted: false });
+    }
+    while (cells.length < 42) {
+      const idx = cells.length - (startWeekday + daysInMonth);
+      const d = new Date(state.viewYear, state.viewMonth + 1, idx + 1);
+      cells.push({ ds: fmtDate(d), label: idx + 1, muted: true });
+    }
+
+    cells.forEach(c => {
+      html += `<div class="cal-day" data-ds="${c.ds}"${c.muted ? ' data-muted="1"' : ''}>${c.label}</div>`;
+    });
+
+    grid.innerHTML = html;
+    paintCalendar(target);
+    syncSummary(target);
+  }
+
+  // Update only className on existing day cells (no DOM replacement) — used on hover
+  function paintCalendar(target) {
+    const item = document.querySelector(`.period-item[data-picker="${target}"]`);
+    if (!item) return;
+    const state = CAL_STATE[target];
+    const todayStr = '2026-05-11';
+    const s = state.start, e = state.end, hov = state.hover;
+
+    let lo = s, hi = e;
+    if (state.awaitingEnd && s && hov) {
+      if (hov >= s) { lo = s; hi = hov; }
+      else { lo = hov; hi = s; }
+    }
+
+    item.querySelectorAll('.cal-day').forEach(cell => {
+      const ds = cell.dataset.ds;
+      const cls = ['cal-day'];
+      if (cell.dataset.muted) cls.push('muted');
+      if (ds === todayStr) cls.push('today');
+      if (lo && hi) {
+        if (ds === lo) cls.push('range-start');
+        if (ds === hi) cls.push('range-end');
+        if (ds > lo && ds < hi) cls.push('in-range');
+      } else if (s && ds === s) {
+        cls.push('range-start', 'range-end');
+      }
+      cell.className = cls.join(' ');
+    });
+  }
+
+  function syncSummary(target) {
+    const item = document.querySelector(`.period-item[data-picker="${target}"]`);
+    const state = CAL_STATE[target];
+    const pillStart = item.querySelector('[data-summary="start"]');
+    const pillEnd = item.querySelector('[data-summary="end"]');
+    const s = state.start, e = state.end;
+    if (s) { pillStart.textContent = s; pillStart.classList.remove('placeholder'); }
+    else   { pillStart.textContent = currentLang === 'zh' ? '开始日期' : 'Start date'; pillStart.classList.add('placeholder'); }
+    pillEnd.classList.remove('active');
+    if (e && !state.awaitingEnd) { pillEnd.textContent = e; pillEnd.classList.remove('placeholder'); }
+    else if (state.awaitingEnd)  { pillEnd.textContent = currentLang === 'zh' ? '选择结束日期' : 'Pick end date'; pillEnd.classList.add('placeholder', 'active'); }
+    else                          { pillEnd.textContent = currentLang === 'zh' ? '结束日期' : 'End date'; pillEnd.classList.add('placeholder'); }
+    pillStart.classList.toggle('active', !state.awaitingEnd && !!s);
+
+    const cfg = PICKER_CFG[target];
+    if (s) document.getElementById(cfg.startInput).value = s;
+    if (e) document.getElementById(cfg.endInput).value = e;
+  }
+
+  function bindCalendar(target) {
+    const item = document.querySelector(`.period-item[data-picker="${target}"]`);
+    if (!item) return;
+    const state = CAL_STATE[target];
+
+    // Nav buttons
+    item.querySelectorAll('.cal-nav-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const dir = btn.dataset.nav === 'prev' ? -1 : 1;
+        let m = state.viewMonth + dir, y = state.viewYear;
+        if (m < 0) { m = 11; y--; }
+        if (m > 11) { m = 0; y++; }
+        state.viewMonth = m; state.viewYear = y;
+        renderCalendar(target);
+      });
+    });
+
+    // Day delegation
+    const grid = item.querySelector('[data-cal-grid]');
+    grid.addEventListener('click', e => {
+      const cell = e.target.closest('.cal-day');
+      if (!cell || cell.classList.contains('disabled')) return;
+      const ds = cell.dataset.ds;
+      if (!state.awaitingEnd) {
+        // First click → start (clear previous range)
+        state.start = ds;
+        state.end = null;
+        state.awaitingEnd = true;
+        item.querySelectorAll('.range-preset').forEach(b => b.classList.remove('active'));
+      } else {
+        // Second click → end (auto swap if needed)
+        if (ds < state.start) { state.end = state.start; state.start = ds; }
+        else { state.end = ds; }
+        state.awaitingEnd = false;
+        state.hover = null;
+      }
+      paintCalendar(target);
+      syncSummary(target);
+    });
+
+    grid.addEventListener('mouseover', e => {
+      if (!state.awaitingEnd) return;
+      const cell = e.target.closest('.cal-day');
+      if (!cell) return;
+      const ds = cell.dataset.ds;
+      if (state.hover === ds) return;
+      state.hover = ds;
+      paintCalendar(target);
+    });
+    grid.addEventListener('mouseleave', () => {
+      if (state.awaitingEnd && state.hover) { state.hover = null; paintCalendar(target); }
+    });
+  }
+  bindCalendar('current');
+  bindCalendar('observe');
+  renderCalendar('current');
+  renderCalendar('observe');
+
+  // Apply / cancel
+  document.querySelectorAll('.range-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      const item = document.querySelector(`.period-item[data-picker="${target}"]`);
+      const cfg = PICKER_CFG[target];
+      if (btn.dataset.action === 'apply') {
+        const state = CAL_STATE[target];
+        // If user only picked start, treat as single-day range
+        if (state.awaitingEnd && state.start) {
+          state.end = state.start;
+          state.awaitingEnd = false;
+          renderCalendar(target);
+        }
+        const s = state.start;
+        const e = state.end;
+        if (!s || !e) {
+          toast(currentLang === 'zh' ? '请先选择日期' : 'Please pick a date first');
+          return;
+        }
+        if (s > e) { toast(currentLang === 'zh' ? '开始日期不能晚于结束日期' : 'Start date must be before end date'); return; }
+        document.getElementById(cfg.startInput).value = s;
+        document.getElementById(cfg.endInput).value = e;
+        document.getElementById(cfg.trigger).textContent = s;
+        document.getElementById(cfg.triggerEnd).textContent = e;
+        const th = document.getElementById(cfg.th);
+        if (th) {
+          th.setAttribute('data-period', `${s} ~ ${e}`);
+          const sub = th.querySelector('.sub-period');
+          if (sub) sub.textContent = `${s.slice(5)}–${e.slice(5)}`;
+        }
+        toast(I18N[currentLang].toast_applied);
+      } else {
+        // Cancel — revert calendar state to last applied values from hidden input
+        const state = CAL_STATE[target];
+        state.start = document.getElementById(cfg.startInput).value;
+        state.end = document.getElementById(cfg.endInput).value;
+        state.hover = null;
+        state.awaitingEnd = false;
+        renderCalendar(target);
+      }
+      item.classList.remove('open');
+      item.querySelector('.period-range').classList.remove('open');
+    });
+  });
+
+  /* ============ Notice collapse ============ */
+  const noticeCard = document.getElementById('notice-card');
+  const noticeToggle = document.getElementById('notice-toggle');
+  if (noticeToggle) {
+    noticeToggle.addEventListener('click', () => {
+      noticeCard.classList.toggle('collapsed');
+      const label = noticeToggle.querySelector('span[data-i18n]');
+      const collapsed = noticeCard.classList.contains('collapsed');
+      const key = collapsed ? 'expand' : 'collapse';
+      label.setAttribute('data-i18n', key);
+      label.textContent = (I18N[currentLang] && I18N[currentLang][key]) || (collapsed ? 'Expand' : 'Collapse');
+    });
+  }
+  document.querySelectorAll('.trend-expand').forEach(el => {
+    el.addEventListener('click', () => {
+      alert(currentLang === 'zh' ? '展开趋势详情(演示)' : 'Expand trend details (demo)');
+    });
+  });
+
+  /* ============ Download → Feishu-compatible XLSX ============
+     Feishu Sheets fully accepts xlsx with merged cells / styles; this exports
+     all chart-backed table data including row groups, regions, current/observe
+     periods, completion rates, growth, annual targets, and trend snapshots
+     (last point value as numeric, since SVG sparkline is non-data). */
+  function pureText(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+
+  function buildExportRows() {
+    const dict = I18N[currentLang];
+    // Header — two rows: row 1 group titles, row 2 sub period
+    const periodCur  = `${document.getElementById('cur-text').textContent} ~ ${document.getElementById('cur-end-text').textContent}`;
+    const periodObs  = `${document.getElementById('obs-text').textContent} ~ ${document.getElementById('obs-end-text').textContent}`;
+    const periodLast = '2026-03-25 ~ 2026-03-31';
+    const periodTrend = '2026-03-08 ~ 2026-05-02';
+
+    const headerRow1 = [
+      dict.groupCore || 'Group',
+      'Metric', 'Region',
+      dict.endLastQuarter, dict.quarterOKR,
+      dict.currentPeriod, dict.quarterCompletion,
+      dict.observePeriod, dict.growthRate,
+      dict.annualOKR, dict.annualCompletion,
+      dict.annual2027, dict.annual2028,
+      dict.weeklyTrend
+    ];
+    const headerRow2 = [
+      '', '', '',
+      periodLast, '',
+      periodCur, '',
+      periodObs, '',
+      '', '',
+      '', '',
+      periodTrend
+    ];
+
+    const rows = [];
+    // Iterate tbody and reconstruct flattened rows (resolve rowspan for group/metric)
+    const trs = document.querySelectorAll('#growth-table tbody tr');
+    let curGroup = '', curMetric = '';
+    trs.forEach(tr => {
+      const tds = Array.from(tr.children);
+      let i = 0;
+      const row = [];
+      // group cell (rowspan)
+      if (tds[i] && tds[i].classList.contains('col-group')) {
+        curGroup = pureText(tds[i].querySelector('.group-tag') || tds[i]);
+        i++;
+      }
+      // metric name cell (rowspan)
+      if (tds[i] && tds[i].classList.contains('col-name')) {
+        curMetric = pureText(tds[i].querySelector('.name-link') || tds[i]);
+        i++;
+      }
+      row.push(curGroup, curMetric);
+      // region pill
+      if (tds[i] && tds[i].classList.contains('col-region')) {
+        row.push(pureText(tds[i]));
+        i++;
+      }
+      // remaining data cells (last is trend cell)
+      for (; i < tds.length; i++) {
+        const td = tds[i];
+        if (td.classList.contains('trend-cell')) {
+          // Take last point of polyline as numeric end value
+          const poly = td.querySelector('polyline');
+          let trendVal = '';
+          if (poly) {
+            const pts = poly.getAttribute('points').trim().split(/\s+/);
+            const last = pts[pts.length - 1];
+            const yVal = parseFloat(last.split(',')[1]);
+            // Convert SVG y (lower=larger) to a directional snapshot: 40 - y
+            if (!isNaN(yVal)) trendVal = `Trend↑ end=${(40 - yVal).toFixed(1)}`;
+          }
+          row.push(trendVal);
+        } else {
+          row.push(pureText(td));
+        }
+      }
+      rows.push(row);
+    });
+
+    return { headerRow1, headerRow2, rows };
+  }
+
+  function exportXLSX() {
+    const dict = I18N[currentLang];
+    const { headerRow1, headerRow2, rows } = buildExportRows();
+
+    // Title rows
+    const titleRow = [`Pinedrama · ${dict.dataReadySub.replace(/<[^>]+>/g, '')}`];
+    const aoa = [
+      titleRow,
+      headerRow1,
+      headerRow2,
+      ...rows
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    // Column widths
+    const colCount = headerRow1.length;
+    ws['!cols'] = Array.from({ length: colCount }, (_, i) => {
+      if (i === 0) return { wch: 14 };       // group
+      if (i === 1) return { wch: 16 };       // metric
+      if (i === 2) return { wch: 12 };       // region
+      return { wch: 18 };
+    });
+    // Row heights
+    ws['!rows'] = [{ hpt: 28 }, { hpt: 22 }, { hpt: 18 }];
+
+    // Merges: title across all cols, header pairs (data column + its rate column show as group)
+    const merges = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },        // title
+      { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },                   // group
+      { s: { r: 1, c: 1 }, e: { r: 2, c: 1 } },                   // metric
+      { s: { r: 1, c: 2 }, e: { r: 2, c: 2 } },                   // region
+      { s: { r: 1, c: 4 }, e: { r: 2, c: 4 } },                   // Quarter OKR
+      { s: { r: 1, c: 6 }, e: { r: 2, c: 6 } },                   // Quarter Completion
+      { s: { r: 1, c: 8 }, e: { r: 2, c: 8 } },                   // Growth
+      { s: { r: 1, c: 9 }, e: { r: 2, c: 9 } },                   // Annual OKR
+      { s: { r: 1, c: 10 }, e: { r: 2, c: 10 } },                 // Annual Completion
+      { s: { r: 1, c: 11 }, e: { r: 2, c: 11 } },                 // Annual 2027
+      { s: { r: 1, c: 12 }, e: { r: 2, c: 12 } },                 // Annual 2028
+    ];
+    ws['!merges'] = merges;
+
+    // Cell styling (lightweight; SheetJS community supports basic font/fill/align)
+    const headerStyle = {
+      font: { bold: true, color: { rgb: 'FFFFFFFF' }, sz: 11 },
+      fill: { fgColor: { rgb: 'FF3370FF' }, patternType: 'solid' },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+      border: {
+        top:    { style: 'thin', color: { rgb: 'FFD0D7E5' } },
+        bottom: { style: 'thin', color: { rgb: 'FFD0D7E5' } },
+        left:   { style: 'thin', color: { rgb: 'FFD0D7E5' } },
+        right:  { style: 'thin', color: { rgb: 'FFD0D7E5' } }
+      }
+    };
+    const titleStyle = {
+      font: { bold: true, color: { rgb: 'FF1F2329' }, sz: 14 },
+      fill: { fgColor: { rgb: 'FFF4F6FB' }, patternType: 'solid' },
+      alignment: { horizontal: 'left', vertical: 'center' }
+    };
+    const groupColStyle = {
+      font: { bold: true, color: { rgb: 'FF1F2329' }, sz: 11 },
+      fill: { fgColor: { rgb: 'FFFAFBFD' }, patternType: 'solid' },
+      alignment: { horizontal: 'left', vertical: 'center' },
+      border: {
+        top:    { style: 'thin', color: { rgb: 'FFE8EAF0' } },
+        bottom: { style: 'thin', color: { rgb: 'FFE8EAF0' } },
+        left:   { style: 'thin', color: { rgb: 'FFE8EAF0' } },
+        right:  { style: 'thin', color: { rgb: 'FFE8EAF0' } }
+      }
+    };
+    const cellStyle = {
+      alignment: { horizontal: 'center', vertical: 'center' },
+      font: { sz: 11, color: { rgb: 'FF14181F' } },
+      border: {
+        top:    { style: 'thin', color: { rgb: 'FFF0F1F5' } },
+        bottom: { style: 'thin', color: { rgb: 'FFF0F1F5' } },
+        left:   { style: 'thin', color: { rgb: 'FFF0F1F5' } },
+        right:  { style: 'thin', color: { rgb: 'FFF0F1F5' } }
+      }
+    };
+
+    // Apply styles
+    Object.keys(ws).forEach(k => {
+      if (k.startsWith('!')) return;
+      const ref = XLSX.utils.decode_cell(k);
+      let style = cellStyle;
+      if (ref.r === 0) style = titleStyle;
+      else if (ref.r === 1 || ref.r === 2) style = headerStyle;
+      else if (ref.c <= 2) style = groupColStyle;
+      ws[k].s = style;
+    });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Growth Dashboard');
+
+    const today = new Date();
+    const stamp = `${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
+    const filename = `Pinedrama_Growth_Dashboard_${stamp}.xlsx`;
+    XLSX.writeFile(wb, filename);
+
+    toast((I18N[currentLang].toast_export_ok || 'Exported · ') + filename);
+  }
+
+  // Download menu — robust against pop-up blockers in embedded previews
+  const FEISHU_SHEET_URL = 'https://bytedance.larkoffice.com/sheets/LX5Jssjn0hxPzrtonqilBTvggUd';
+  const dlWrap = document.getElementById('dl-wrap');
+  const dlBtn  = document.getElementById('btn-download');
+  dlBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dlWrap.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!dlWrap.contains(e.target)) dlWrap.classList.remove('open');
+  });
+  // Item 1: Open Feishu — handled natively by <a target="_blank">; just close menu
+  document.getElementById('dl-open-feishu').addEventListener('click', () => {
+    dlWrap.classList.remove('open');
+  });
+  // Item 2: Copy link — synchronous clipboard write inside click handler (no popup needed)
+  document.getElementById('dl-copy-link').addEventListener('click', async () => {
+    dlWrap.classList.remove('open');
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(FEISHU_SHEET_URL);
+        ok = true;
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = FEISHU_SHEET_URL;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      }
+    } catch (err) { ok = false; }
+    toast(ok
+      ? (I18N[currentLang].toast_link_copied || 'Sheet link copied')
+      : FEISHU_SHEET_URL);
+  });
+  // Item 3: Local xlsx download — uses anchor download attribute (works in iframes)
+  document.getElementById('dl-local-xlsx').addEventListener('click', () => {
+    dlWrap.classList.remove('open');
+    exportXLSX();
+  });
+
+  // Edit Target Value → navigate to metric management page
+  const btnEditTarget = document.getElementById('btn-edit-target');
+  if (btnEditTarget) {
+    btnEditTarget.addEventListener('click', (e) => {
+      e.preventDefault();
+      // Use anchor click to bypass iframe pop-up blockers
+      const a = document.createElement('a');
+      a.href = 'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/60dacb3e51f242a7aae4ad1fd9f3d84d.html~tplv-xobrcjvdq7-image.image?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1779177600&x-orig-sign=geOV3FyT5HfhWrvR%2FHxDE2fLgdg%3D';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  }
+
+  // Other btns log only (to preserve existing demo behaviour)
+  document.querySelectorAll('.btn').forEach(btn => {
+    if (btn.id === 'btn-download' || btn.id === 'btn-edit-target') return;
+    btn.addEventListener('click', () => console.log('Clicked:', btn.textContent.trim()));
+  });
+</script>
+
+</body>
+</html>

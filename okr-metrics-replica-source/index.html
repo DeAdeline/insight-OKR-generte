@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="aeolus-capture-ready-mode"
+      content="auto"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="https://cdn-tos-cn.bytedance.net/obj/databot-fe-sdk/aeolus_web_application/favicon.svg"
+    />
+    <title>__APP_NAME__</title>
+    <script>
+      window.aeolusDashboardId = __AEOLUS_DASHBOARD_ID__
+      window.aeolusSheetId = __AEOLUS_SHEET_ID__
+      window.needAuth = __AEOLUS_NEED_AUTH__
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
